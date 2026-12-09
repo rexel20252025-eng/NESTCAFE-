@@ -1,441 +1,4399 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Interface Mobile Nescafé</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: white; min-height: 100vh; padding-bottom: 80px; }
-        .image-carousel { position: relative; width: 100%; height: 200px; overflow: hidden; background: linear-gradient(135deg, #8B4513 0%, #D2691E 100%); border-radius: 0 0 20px 20px; }
-        .carousel-container { display: flex; width: 300%; height: 100%; animation: slide 12s infinite ease-in-out; }
-        @keyframes slide { 0%, 30% { transform: translateX(0%); } 33%, 63% { transform: translateX(-33.33%); } 66%, 96% { transform: translateX(-66.66%); } 100% { transform: translateX(0%); } }
-        .carousel-item { width: 33.33%; height: 100%; position: relative; display: flex; align-items: center; justify-content: center; background-size: cover; background-position: center; }
-        .carousel-item:nth-child(1) { background: linear-gradient(135deg, rgba(139, 69, 19, 0.3), rgba(160, 82, 45, 0.3)), url('https://image.noelshack.com/fichiers/2026/01/7/1767565966-file-000000008c507246beba20d6f11b51a8.jpg'); background-size: cover; background-position: center; }
-        .carousel-item:nth-child(2) { background: linear-gradient(135deg, rgba(139, 69, 19, 0.3), rgba(184, 134, 11, 0.3)), url('https://image.noelshack.com/fichiers/2026/01/7/1767566101-1713816392838.jpeg'); background-size: cover; background-position: center; }
-        .carousel-item:nth-child(3) { background: linear-gradient(135deg, rgba(160, 82, 45, 0.3), rgba(139, 69, 19, 0.3)), url('https://image.noelshack.com/fichiers/2026/01/7/1767566270-kjc-1559-1.jpg'); background-size: cover; background-position: center; }
-        .carousel-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 2; }
-        .nescafe-logo { font-size: 42px; font-weight: bold; color: white; text-shadow: 0 4px 8px rgba(0,0,0,0.3); margin-bottom: 8px; animation: fadeInOut 12s infinite; }
-        .nescafe-tagline { font-size: 14px; color: rgba(255,255,255,0.95); text-shadow: 0 2px 4px rgba(0,0,0,0.3); animation: fadeInOut 12s infinite; }
-        @keyframes fadeInOut { 0%, 30% { opacity: 1; } 31%, 32% { opacity: 0; } 33%, 63% { opacity: 1; } 64%, 65% { opacity: 0; } 66%, 96% { opacity: 1; } 97%, 100% { opacity: 0; } }
-        .carousel-border { position: absolute; bottom: 0; left: 0; right: 0; height: 6px; background: linear-gradient(90deg, #8B4513 0%, #D2691E 25%, #CD853F 50%, #DEB887 75%, #8B4513 100%); border-radius: 0 0 20px 20px; }
-        .content { padding: 0; }
-        
-        /* Styles pour les boutons Recharge et Retrait */
-        .action-buttons-section { padding: 20px 15px; display: flex; gap: 12px; }
-        .action-btn { flex: 1; padding: 10px 20px; background: transparent; border: 2px solid; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 8px; text-transform: uppercase; letter-spacing: 0.5px; text-decoration: none; }
-        .action-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
-        .action-btn:active { transform: translateY(0px); }
-        .btn-recharge { border-color: #10b981; color: #10b981; }
-        .btn-recharge:hover { background: rgba(16, 185, 129, 0.1); box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); }
-        .btn-retrait { border-color: #ef4444; color: #ef4444; }
-        .btn-retrait:hover { background: rgba(239, 68, 68, 0.1); box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3); }
-        .btn-icon { width: 18px; height: 18px; fill: currentColor; }
-        
-        .products-section { padding: 20px 0; }
-        .section-title { font-size: 20px; font-weight: bold; color: #8B4513; padding: 0 15px 15px 15px; margin: 0; }
-        .products-scroll { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 15px 20px 15px; }
-        .product-card { background: white; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); overflow: hidden; transition: transform 0.3s ease; }
-        .product-card:hover { transform: translateY(-5px); }
-        .product-image { height: 100px; display: flex; align-items: center; justify-content: center; background: #8B4513; position: relative; overflow: hidden; }
-        .product-name { font-size: 16px; font-weight: bold; color: #333; padding: 12px 12px 8px 12px; margin: 0; text-align: center; }
-        .product-info { padding: 0 12px 12px 12px; }
-        .info-row { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 12px; }
-        .info-row .label { color: #666; font-weight: 500; }
-        .info-row .value { color: #333; font-weight: 600; }
-        .info-row .value.green { color: #4CAF50; }
-        .info-row.total { border-top: 1px solid #e0e0e0; padding-top: 8px; margin-top: 8px; }
-        .info-row.total .value { color: #8B4513; font-size: 14px; }
-        .btn-buy { width: calc(100% - 24px); margin: 0 12px 12px 12px; padding: 10px; background: linear-gradient(135deg, #8B4513, #A0522D); color: white; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
-        .btn-buy:hover { transform: scale(1.05); box-shadow: 0 4px 12px rgba(139, 69, 19, 0.4); }
-        .btn-buy:disabled { background: #ccc; cursor: not-allowed; }
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 2000; align-items: center; justify-content: center; padding: 20px; }
-        .modal.active { display: flex !important; }
-        .modal-content { background: white; border-radius: 20px; padding: 25px; max-width: 350px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        .modal-title { font-size: 20px; font-weight: bold; color: #8B4513; margin: 0 0 20px 0; text-align: center; }
-        .modal-body { margin-bottom: 20px; }
-        .confirm-question { font-size: 15px; color: #333; margin: 0 0 15px 0; text-align: center; font-weight: 500; }
-        .confirm-details { background: #f8f8f8; padding: 15px; border-radius: 12px; }
-        .confirm-details h4 { font-size: 16px; color: #8B4513; margin: 0 0 10px 0; text-align: center; }
-        .confirm-details p { font-size: 13px; margin: 6px 0; color: #333; }
-        .modal-actions { display: flex; gap: 10px; }
-        .btn-cancel, .btn-confirm { flex: 1; padding: 12px; border: none; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
-        .btn-cancel { background: #e0e0e0; color: #666; }
-        .btn-cancel:hover { background: #d0d0d0; }
-        .btn-confirm { background: linear-gradient(135deg, #4CAF50, #45a049); color: white; }
-        .btn-confirm:hover { transform: scale(1.05); box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4); }
-        .btn-confirm:disabled { background: #ccc; cursor: not-allowed; }
-        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; justify-content: space-around; align-items: center; padding: 8px 0; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); z-index: 1000; border-top: 1px solid #e0e0e0; }
-        .nav-item { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #666; padding: 4px 12px; transition: all 0.3s ease; cursor: pointer; }
-        .nav-item.active { color: #667eea; }
-        .nav-icon { width: 24px; height: 24px; margin-bottom: 4px; fill: currentColor; }
-        .nav-label { font-size: 11px; font-weight: 500; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MaTontine - Accueil</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root {
+    --bg:#0a0a0b;
+    --surface:#131314;
+    --surface2:#1a1a1c;
+    --border:#2a2418;
+    --gold:#e4b95d;
+    --gold-light:#f5d98a;
+    --red:#ff4d4d;
+    --muted:#8f8a7e;
+    --text:#f4f1ea;
+}
+
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Inter',sans-serif;
+}
+
+body {
+    background:radial-gradient(900px 500px at 50% -180px,rgba(228,185,93,.14),transparent 70%),var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    padding-bottom:110px;
+}
+
+header {
+    position:sticky;
+    top:0;
+    z-index:50;
+    padding:16px 20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:rgba(10,10,11,.92);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+}
+
+/* ANIMATION BRILLANTE NOM MATONTINE */
+.logo {
+    position:relative;
+    font-family:'Playfair Display',serif;
+    font-size:22px;
+    font-weight:700;
+    background:linear-gradient(
+        110deg,
+        var(--gold) 0%,
+        var(--gold-light) 35%,
+        #ffffff 50%,
+        var(--gold-light) 65%,
+        var(--gold) 100%
+    );
+    background-size:220% auto;
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    animation:matontineShine 3.2s linear infinite, matontineGlow 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes matontineShine {
+    0% { background-position:200% center; }
+    100% { background-position:-200% center; }
+}
+
+@keyframes matontineGlow {
+    0% { filter:drop-shadow(0 0 4px rgba(228,185,93,.22)); }
+    100% { filter:drop-shadow(0 0 13px rgba(255,243,196,.62)); }
+}
+
+.header-actions {
+    display:flex;
+    gap:10px;
+    align-items:center;
+}
+
+.profile,.notification-button,.book-button {
+    width:42px;
+    height:42px;
+    background:#211b10;
+    border:1px solid var(--gold);
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:var(--gold);
+    text-decoration:none;
+    font-size:17px;
+    position:relative;
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+}
+
+.book-button {
+    background:linear-gradient(135deg,#332610,#1d160a);
+    color:var(--gold-light);
+    box-shadow:0 0 12px rgba(228,185,93,.18);
+}
+
+.book-button:hover,.notification-button:hover,.profile:hover {
+    transform:translateY(-1px);
+    box-shadow:0 0 14px rgba(228,185,93,.28);
+}
+
+.notification-dot {
+    position:absolute;
+    top:-5px;
+    right:-5px;
+    min-width:19px;
+    height:19px;
+    padding:0 5px;
+    background:#ff3030;
+    color:white;
+    border-radius:20px;
+    font-size:10px;
+    font-weight:800;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    border:2px solid var(--bg);
+}
+
+.notification-dot.visible {
+    display:flex;
+}
+
+.container {
+    padding:24px 18px;
+    max-width:560px;
+    margin:auto;
+}
+
+.welcome h2 {
+    font-family:'Playfair Display',serif;
+    font-size:26px;
+    margin-bottom:6px;
+}
+
+.welcome p {
+    color:var(--muted);
+    font-size:13px;
+}
+
+/* RÈGLE CONTRIBUTION UNIQUE TANT QUE NON EN PROGRESSION */
+.contribution-lock-banner {
+    display:none;
+    align-items:center;
+    gap:10px;
+    padding:11px 13px;
+    margin-top:12px;
+    border-radius:14px;
+    background:linear-gradient(135deg,rgba(228,185,93,.14),rgba(26,22,14,.85));
+    border:1px solid rgba(228,185,93,.42);
+    color:#f6e2ab;
+    font-size:11.5px;
+    line-height:1.45;
+}
+
+.contribution-lock-banner.visible {
+    display:flex;
+}
+
+.contribution-lock-banner i {
+    color:var(--gold-light);
+    font-size:15px;
+    flex-shrink:0;
+}
+
+.balance-card {
+    background:linear-gradient(135deg,#3a2b12,#1d160a,#120e07);
+    border:1px solid #7a5f2c;
+    border-radius:22px;
+    padding:24px;
+    margin:20px 0;
+}
+
+.balance-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+}
+
+.balance-item p {
+    color:#d3c39b;
+    font-size:12px;
+}
+
+.balance-item h1 {
+    font-size:21px;
+    margin-top:7px;
+    color:var(--gold-light);
+}
+
+.section-title {
+    font-size:15px;
+    font-weight:700;
+    margin:30px 0 14px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.section-title:after {
+    content:"";
+    flex:1;
+    height:1px;
+    background:linear-gradient(90deg,var(--border),transparent);
+}
+
+.stats {
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+}
+
+.stat-card {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:16px;
+}
+
+.stat-icon {
+    width:36px;
+    height:36px;
+    background:#2c2314;
+    color:var(--gold);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    border-radius:11px;
+    margin-bottom:12px;
+}
+
+.stat-card p {
+    color:var(--muted);
+    font-size:11px;
+}
+
+.stat-card h3 {
+    font-size:21px;
+    margin-top:6px;
+    color:var(--gold-light);
+}
+
+/* CARTES DE JUMELAGE MINCES, ÉLÉGANTES ET ATTIRANTES */
+.jumelage-card {
+    background:linear-gradient(150deg,rgba(32,27,16,.92),rgba(17,17,19,.96));
+    border:1px solid rgba(228,185,93,.42);
+    border-radius:15px;
+    padding:11px 12px;
+    margin-bottom:10px;
+    box-shadow:0 6px 18px rgba(0,0,0,.32);
+    content-visibility:auto;
+    contain-intrinsic-size:220px;
+    transition:border-color .2s ease, transform .15s ease;
+}
+
+.jumelage-card:hover {
+    border-color:rgba(245,217,138,.72);
+}
+
+.jumelage-top-row {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    margin-bottom:6px;
+}
+
+.jumelage-badge {
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    font-size:10px;
+    font-weight:700;
+    padding:3px 9px;
+    border-radius:20px;
+    background:rgba(228,185,93,.15);
+    color:var(--gold-light);
+}
+
+.badge-payer {
+    background:rgba(255,255,255,.12);
+    color:#ffffff;
+    border:1px solid rgba(255,255,255,.22);
+}
+
+.jumelage-amount {
+    font-size:16.5px;
+    font-weight:800;
+    color:#ffffff;
+    letter-spacing:-0.01em;
+}
+
+.jumelage-info {
+    font-size:12px;
+    line-height:1.35;
+    padding:4px 8px;
+    border-radius:10px;
+    background:rgba(255,255,255,.03);
+    border:1px solid rgba(228,185,93,.18);
+    margin-bottom:8px;
+    overflow-wrap:anywhere;
+}
+
+.info-row {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    padding:4px 0;
+    border-bottom:1px solid rgba(255,255,255,.06);
+}
+
+.info-row:last-child {
+    border-bottom:0;
+}
+
+.info-label {
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:10.5px;
+    color:var(--muted);
+}
+
+.info-label i {
+    color:var(--gold);
+    font-size:11px;
+}
+
+.info-value {
+    font-size:12px;
+    font-weight:700;
+    color:#f8f5ee;
+    text-align:right;
+    overflow-wrap:anywhere;
+}
+
+.proof-box {
+    margin:7px 0 8px;
+    padding:8px 10px;
+    border-radius:10px;
+    background:rgba(255,255,255,.025);
+    border:1px solid rgba(228,185,93,.24);
+}
+
+.proof-title {
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:11px;
+    font-weight:700;
+    color:var(--gold-light);
+    margin-bottom:6px;
+}
+
+.proof-upload-label {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    padding:7px 10px;
+    border-radius:9px;
+    border:1px dashed rgba(255,255,255,.45);
+    background:rgba(255,255,255,.06);
+    color:#ffffff;
+    font-size:11px;
+    font-weight:600;
+    cursor:pointer;
+    transition:background .15s ease;
+}
+
+.proof-upload-label:hover {
+    background:rgba(255,255,255,.14);
+}
+
+.proof-filename {
+    margin-top:5px;
+    font-size:10.5px;
+    color:#9bd6a5;
+    overflow-wrap:anywhere;
+}
+
+.proof-preview {
+    display:block;
+    max-width:100%;
+    max-height:135px;
+    object-fit:contain;
+    border-radius:8px;
+    margin-top:6px;
+    border:1px solid rgba(228,185,93,.3);
+    background:#0d0d0f;
+}
+
+.proof-actions {
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:7px;
+}
+
+/* BOUTONS BLANCS SUR LES CARTES DE JUMELAGE */
+.btn-proof-action {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    padding:6px 10px;
+    border-radius:8px;
+    font-size:11px;
+    font-weight:700;
+    cursor:pointer;
+    text-decoration:none;
+    border:1px solid #e5e7eb;
+    background:#ffffff;
+    color:#111315;
+    box-shadow:0 2px 8px rgba(0,0,0,.22);
+    transition:transform .12s ease, background .15s ease, opacity .15s ease;
+}
+
+.btn-proof-action:hover:not(:disabled) {
+    background:#f3f4f6;
+    transform:translateY(-1px);
+}
+
+.btn-proof-action:disabled {
+    opacity:.5;
+    cursor:not-allowed;
+}
+
+.progress-box {
+    margin:2px 0 8px;
+}
+
+.progress-head {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:4px;
+}
+
+.progress-label {
+    font-size:10.5px;
+    font-weight:600;
+    color:#66e4b4;
+}
+
+.progress-box .progress-value {
+    font-size:11.5px;
+    font-weight:800;
+    background:linear-gradient(90deg,#e4b95d,#66e4b4);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+}
+
+.progress-track {
+    width:100%;
+    height:7px;
+    border-radius:20px;
+    background:#1a1f1c;
+    box-shadow:inset 0 1px 3px rgba(0,0,0,.5);
+    overflow:hidden;
+}
+
+.progress-fill {
+    height:100%;
+    border-radius:20px;
+    background:linear-gradient(90deg,#e4b95d,#66e4b4,#4fd1c5);
+    box-shadow:0 0 10px rgba(102,228,180,.45);
+    transition:width .4s ease;
+}
+
+.btn-confirm,
+.btn-payer {
+    width:100%;
+    background:#ffffff;
+    color:#111315;
+    border:1px solid #e5e7eb;
+    padding:9px 11px;
+    border-radius:10px;
+    font-size:12px;
+    font-weight:800;
+    cursor:pointer;
+    box-shadow:0 4px 12px rgba(0,0,0,.28);
+    transition:transform .12s ease, background .15s ease, opacity .15s ease;
+}
+
+.btn-confirm:hover:not(:disabled),
+.btn-payer:hover:not(:disabled) {
+    background:#f3f4f6;
+    transform:translateY(-1px);
+}
+
+.btn-confirm:disabled,
+.btn-payer:disabled {
+    opacity:.5;
+    cursor:not-allowed;
+}
+
+.btn-chat {
+    width:100%;
+    margin-top:6px;
+    padding:8px 11px;
+    border:1px solid #e5e7eb;
+    background:#ffffff;
+    color:#111315;
+    border-radius:10px;
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+    box-shadow:0 3px 10px rgba(0,0,0,.24);
+    transition:transform .12s ease, background .15s ease;
+}
+
+.btn-chat:hover {
+    background:#f3f4f6;
+    transform:translateY(-1px);
+}
+
+.payment-warning {
+    color:#ffbd72;
+    font-size:10.5px;
+    line-height:1.45;
+    margin:7px 0;
+}
+
+.payment-declared {
+    padding:7px 9px;
+    border-radius:10px;
+    background:rgba(65,145,90,.14);
+    border:1px solid #386c45;
+    color:#9bd6a5;
+    font-size:10.5px;
+    line-height:1.45;
+    margin-bottom:7px;
+}
+
+.history-card {
+    background:linear-gradient(145deg,#171a1c,#101314);
+    border:1px solid rgba(228,185,93,.22);
+    border-left:4px solid var(--gold);
+    border-radius:16px;
+    padding:16px;
+    margin-bottom:12px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35);
+}
+
+.history-top {
+    display:flex;
+    justify-content:space-between;
+    gap:8px;
+    align-items:center;
+}
+
+.history-top strong {
+    font-size:13px;
+    color:var(--gold);
+}
+
+.status {
+    font-size:10px;
+    font-weight:700;
+    padding:5px 10px;
+    border-radius:20px;
+    background:linear-gradient(90deg,rgba(228,185,93,.22),rgba(240,208,131,.12));
+    color:var(--gold-light);
+    border:1px solid rgba(228,185,93,.45);
+    white-space:nowrap;
+}
+
+.cycle-countdown {
+    margin-top:8px;
+    padding:9px 11px;
+    background:linear-gradient(135deg,#2b2110,#17130b);
+    border:1px solid rgba(228,185,93,.32);
+    border-radius:11px;
+}
+
+.cycle-countdown p i {
+    color:var(--gold);
+    margin-right:5px;
+}
+
+.cycle-end {
+    background:linear-gradient(135deg,#0f2a1f,#101314);
+    border-color:rgba(102,228,180,.4);
+}
+
+.cycle-end p i {
+    color:#66e4b4;
+}
+
+.cycle-end .progress-fill {
+    background:linear-gradient(90deg,#1f9e6e,#66e4b4);
+}
+
+.payment-notice {
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    max-width:330px;
+    margin:4px auto 14px;
+    padding:10px 12px;
+    border-radius:14px;
+    background:linear-gradient(135deg,rgba(255,77,77,.16),rgba(228,185,93,.08));
+    border:1px solid rgba(255,120,80,.45);
+    box-shadow:0 8px 20px rgba(0,0,0,.3);
+}
+
+#avisPaiement {
+    display:none;
+}
+
+.payment-notice-icon {
+    width:30px;
+    height:30px;
+    flex-shrink:0;
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    background:rgba(255,77,77,.18);
+    color:#ff8a7a;
+    font-size:13px;
+}
+
+.payment-notice strong {
+    display:block;
+    font-size:12px;
+    color:#ffd9c9;
+    margin-bottom:3px;
+}
+
+.payment-notice p {
+    font-size:11px;
+    line-height:1.45;
+    color:#e8c9b8;
+}
+
+.payment-notice-compact {
+    margin:8px 0 6px;
+    max-width:none;
+    padding:8px 10px;
+}
+
+.waiting-pill {
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    margin-top:4px;
+    padding:7px 12px;
+    border-radius:20px;
+    background:rgba(102,228,180,.12);
+    border:1px solid rgba(102,228,180,.35);
+    color:#66e4b4;
+    font-size:12px;
+    font-weight:700;
+}
+
+.cycle-countdown p {
+    font-size:10.5px;
+    color:var(--muted);
+    margin-bottom:3px;
+}
+
+.cycle-countdown strong {
+    font-size:14px;
+    color:var(--gold-light);
+}
+
+.empty {
+    color:var(--muted);
+    text-align:center;
+    padding:22px 14px;
+    font-size:12px;
+    background:var(--surface);
+    border-radius:15px;
+    border:1px dashed #3a3122;
+}
+
+.action {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:4px;
+}
+
+.action-label {
+    font-size:10px;
+    color:var(--muted);
+    white-space:nowrap;
+}
+
+.telegram {
+    width:42px;
+    height:42px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:none;
+    border:none;
+    color:#2aabee;
+    font-size:30px;
+    text-decoration:none;
+}
+
+.logout-btn {
+    width:100%;
+    margin-top:22px;
+    padding:14px;
+    border-radius:12px;
+    border:1px solid #a94444;
+    background:#2a1414;
+    color:#ffbaba;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.account-status {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:12px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:12px;
+    margin-top:18px;
+    font-size:12px;
+}
+
+.account-status i {
+    color:#8fca91;
+}
+
+.account-status.blocked i {
+    color:var(--red);
+}
+
+.account-alert {
+    display:none;
+    background:#451d1d;
+    border:1px solid #a94444;
+    color:#ffbaba;
+    padding:16px;
+    border-radius:14px;
+    margin:18px 0;
+    font-size:12px;
+    line-height:1.8;
+}
+
+.account-alert strong {
+    display:block;
+    margin-bottom:5px;
+    font-size:14px;
+}
+
+.notification-box {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:15px;
+    padding:14px;
+}
+
+.notification-item {
+    padding:11px 0;
+    border-bottom:1px solid var(--border);
+    font-size:12px;
+    line-height:1.6;
+}
+
+.notification-item:last-child {
+    border-bottom:0;
+}
+
+.notification-item i {
+    color:var(--gold);
+    margin-right:7px;
+}
+
+.notification-date {
+    display:block;
+    color:var(--muted);
+    font-size:10px;
+    margin-top:4px;
+}
+
+.assistance-card {
+    background:linear-gradient(135deg,#2d2414,#17130c);
+    border:1px solid #80632e;
+    border-radius:16px;
+    padding:17px;
+}
+
+.assistance-card p {
+    font-size:12px;
+    color:var(--muted);
+    line-height:1.7;
+    margin:8px 0 13px;
+}
+
+.assistance-card a {
+    display:block;
+    text-align:center;
+    padding:12px;
+    border-radius:10px;
+    background:var(--gold);
+    color:#17120a;
+    text-decoration:none;
+    font-size:12px;
+    font-weight:800;
+}
+
+/* FENÊTRE LIVRE TONTIGO */
+.book-modal {
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:320;
+    background:rgba(0,0,0,.86);
+    backdrop-filter:blur(8px);
+    padding:14px;
+    overflow-y:auto;
+}
+
+.book-modal.open {
+    display:block;
+}
+
+.book-content {
+    background:linear-gradient(155deg,#19150d,#111113);
+    border:1px solid var(--gold);
+    border-radius:20px;
+    max-width:540px;
+    margin:20px auto;
+    padding:20px;
+    box-shadow:0 18px 46px rgba(0,0,0,.65);
+}
+
+.book-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    padding-bottom:14px;
+    border-bottom:1px solid var(--border);
+}
+
+.book-header h3 {
+    font-family:'Playfair Display',serif;
+    font-size:20px;
+    color:var(--gold-light);
+    display:flex;
+    align-items:center;
+    gap:9px;
+}
+
+.book-close {
+    background:#2d2312;
+    color:var(--gold-light);
+    border:1px solid rgba(228,185,93,.45);
+    padding:8px 13px;
+    border-radius:10px;
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.book-intro {
+    font-size:12.5px;
+    color:#dfd4ba;
+    line-height:1.6;
+    margin:14px 0 16px;
+}
+
+.book-chapter {
+    background:rgba(255,255,255,.02);
+    border:1px solid var(--border);
+    border-left:3px solid var(--gold);
+    border-radius:14px;
+    padding:13px 14px;
+    margin-bottom:12px;
+}
+
+.book-chapter h4 {
+    font-size:13px;
+    color:var(--gold-light);
+    margin-bottom:5px;
+    display:flex;
+    align-items:center;
+    gap:7px;
+}
+
+.book-chapter p {
+    font-size:12px;
+    color:var(--muted);
+    line-height:1.55;
+}
+
+.chat-modal {
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:300;
+    background:rgba(0,0,0,.88);
+    padding:12px;
+}
+
+.chat-content {
+    background:#151515;
+    border:1px solid var(--gold);
+    border-radius:18px;
+    max-width:500px;
+    height:90vh;
+    margin:3vh auto;
+    padding:15px;
+    display:flex;
+    flex-direction:column;
+}
+
+.chat-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+}
+
+.chat-header h3 {
+    color:var(--gold);
+    font-size:16px;
+}
+
+.chat-close {
+    background:#392d19;
+    color:var(--gold);
+    border:0;
+    padding:9px 12px;
+    border-radius:9px;
+}
+
+.chat-contact {
+    color:var(--muted);
+    font-size:11px;
+    margin-top:7px;
+}
+
+.chat-messages {
+    flex:1;
+    overflow-y:auto;
+    margin:14px 0;
+    padding:5px;
+}
+
+.chat-bubble {
+    background:#292929;
+    padding:11px;
+    border-radius:12px;
+    margin:8px 0;
+    max-width:85%;
+    font-size:12px;
+    overflow-wrap:anywhere;
+}
+
+.chat-bubble.mine {
+    background:#49391b;
+    margin-left:auto;
+}
+
+.grand-admin-badge {
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    padding:3px 9px;
+    border-radius:999px;
+    font-size:10.5px;
+    font-weight:800;
+    letter-spacing:0.04em;
+    text-transform:capitalize;
+    color:#fff3cc;
+    background:linear-gradient(135deg,rgba(245,217,138,.24),rgba(181,138,53,.16));
+    border:1px solid rgba(245,217,138,.55);
+    box-shadow:0 2px 10px rgba(228,185,93,.16);
+    margin-bottom:5px;
+}
+
+.grand-admin-badge i {
+    color:#f5d98a;
+    font-size:10px;
+}
+
+.chat-bubble small {
+    display:block;
+    color:#aaa;
+    font-size:9px;
+    margin-top:7px;
+}
+
+.chat-form {
+    display:flex;
+    gap:7px;
+    align-items:center;
+}
+
+.chat-form input[type="text"] {
+    flex:1;
+    min-width:0;
+    background:#292929;
+    border:1px solid #555;
+    border-radius:10px;
+    padding:12px;
+    color:white;
+}
+
+.chat-form button {
+    background:var(--gold);
+    color:#17120a;
+    border:0;
+    border-radius:10px;
+    min-width:43px;
+    height:43px;
+    cursor:pointer;
+}
+
+.chat-form button:disabled {
+    opacity:.5;
+    cursor:not-allowed;
+}
+
+.chat-warning {
+    font-size:10px;
+    color:#ffbd72;
+    margin-top:8px;
+}
+
+.chat-photo {
+    display:block;
+    max-width:100%;
+    width:240px;
+    max-height:300px;
+    object-fit:contain;
+    border-radius:12px;
+    margin-top:7px;
+    cursor:pointer;
+    border:1px solid #80632e;
+}
+
+.chat-photo-link {
+    display:block;
+}
+
+.chat-download-btn {
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    margin-top:8px;
+    padding:6px 10px;
+    border-radius:8px;
+    background:#ffffff;
+    border:1px solid #e5e7eb;
+    color:#111315;
+    font-size:11px;
+    font-weight:700;
+    text-decoration:none;
+    cursor:pointer;
+}
+
+.photo-selection {
+    color:var(--gold-light);
+    font-size:10px;
+    margin-top:6px;
+    overflow-wrap:anywhere;
+}
+
+nav {
+    position:fixed;
+    bottom:0;
+    left:0;
+    width:100%;
+    background:rgba(17,17,18,.96);
+    backdrop-filter:blur(14px);
+    border-top:1px solid var(--border);
+    display:flex;
+    padding-bottom:env(safe-area-inset-bottom);
+    z-index:100;
+}
+
+nav a {
+    flex:1;
+    text-decoration:none;
+    color:var(--muted);
+    font-size:10px;
+    font-weight:500;
+    text-align:center;
+    padding:10px 2px;
+}
+
+nav a i {
+    display:block;
+    font-size:16px;
+    margin-bottom:5px;
+}
+
+nav a.active {
+    color:var(--gold);
+    background:rgba(228,185,93,.08);
+    box-shadow:inset 0 2px 0 var(--gold);
+}
+
+nav a span {
+    display:block;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+@media(max-width:360px) {
+    .balance-item h1 {font-size:17px;}
+    nav a {font-size:9px;}
+    .header-actions {gap:6px;}
+    .profile,.notification-button,.book-button,.telegram {width:36px;height:36px;font-size:15px;}
+    .telegram {font-size:25px;}
+}
+
+.actions-reception {
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+}
+
+.actions-reception .btn-confirm,
+.btn-refuser {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    width:100%;
+    padding:9px 11px;
+    border-radius:10px;
+    font-size:11.5px;
+    font-weight:800;
+    cursor:pointer;
+}
+
+.actions-reception .btn-confirm {
+    margin:0;
+}
+
+.btn-refuser {
+    border:1px solid rgba(255,77,77,.5);
+    background:linear-gradient(135deg,rgba(255,77,77,.18),rgba(120,20,20,.25));
+    color:#ff9a9a;
+    box-shadow:0 4px 12px rgba(255,77,77,.12);
+    transition:transform .15s ease, box-shadow .15s ease;
+}
+
+.btn-refuser:hover:not(:disabled) {
+    transform:translateY(-1px);
+    box-shadow:0 6px 16px rgba(255,77,77,.22);
+}
+
+.btn-refuser:disabled {
+    opacity:.5;
+    cursor:not-allowed;
+}
+
+.payment-refused {
+    display:flex;
+    gap:8px;
+    align-items:flex-start;
+    padding:8px 10px;
+    margin-bottom:8px;
+    border-radius:10px;
+    background:rgba(255,77,77,.12);
+    border:1px solid rgba(255,77,77,.4);
+    color:#ffc9c9;
+    font-size:10.5px;
+    line-height:1.4;
+}
+
+.payment-refused i {
+    color:#ff8a7a;
+    margin-top:2px;
+}
+
+.payment-refused strong {
+    display:block;
+    font-size:11px;
+    margin-bottom:2px;
+}
+
+.groupe-card {
+    display:flex;
+    align-items:center;
+    gap:14px;
+    background:linear-gradient(135deg,#2d2414,#17130c);
+    border:1px solid #80632e;
+    border-radius:16px;
+    padding:16px;
+    text-decoration:none;
+    color:var(--text);
+}
+
+.groupe-card .groupe-icone {
+    width:44px;
+    height:44px;
+    flex-shrink:0;
+    border-radius:12px;
+    display:grid;
+    place-items:center;
+    background:#2c2314;
+    color:var(--gold);
+    font-size:18px;
+}
+
+.groupe-card strong {
+    display:block;
+    font-size:13px;
+    color:var(--gold-light);
+}
+
+.groupe-card span {
+    display:block;
+    font-size:11px;
+    color:var(--muted);
+    margin-top:3px;
+}
+
+.groupe-card > i {
+    margin-left:auto;
+    color:var(--gold);
+}
+
+#whatsappFloat {
+    position:fixed;
+    right:16px;
+    bottom:100px;
+    width:56px;
+    height:56px;
+    border-radius:50%;
+    background:#25D366;
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:30px;
+    box-shadow:0 8px 24px rgba(0,0,0,.4);
+    z-index:200;
+    touch-action:none;
+    cursor:grab;
+    user-select:none;
+    text-decoration:none;
+}
+
+#whatsappFloat.dragging {
+    cursor:grabbing;
+    opacity:.9;
+}
+
+.whatsapp-dot {
+    position:absolute;
+    top:-4px;
+    right:-4px;
+    min-width:21px;
+    height:21px;
+    padding:0 5px;
+    background:#ff2424;
+    color:#ffffff;
+    border-radius:999px;
+    font-size:11px;
+    font-weight:800;
+    line-height:1;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    border:2px solid var(--bg);
+    box-shadow:0 3px 10px rgba(255,36,36,.45);
+}
+
+.whatsapp-dot.visible {
+    display:flex;
+}
+</style>
 </head>
 <body>
-    <div class="image-carousel">
-        <div class="carousel-container">
-            <div class="carousel-item"></div>
-            <div class="carousel-item"></div>
-            <div class="carousel-item"></div>
-        </div>
-        <div class="carousel-overlay">
-            <div class="nescafe-logo">NESTCAFE</div>
-            <div class="nescafe-tagline">☕ Savourez l'instant</div>
-        </div>
-        <div class="carousel-border"></div>
-    </div>
 
-    <div class="content">
-        <!-- Boutons Recharge et Retrait -->
-        <div class="action-buttons-section">
-            <a href="recharge.html" class="action-btn btn-recharge">
-                <svg class="btn-icon" viewBox="0 0 24 24">
-                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/>
-                </svg>
-                Recharge
+<header>
+    <div class="logo">MaTontine</div>
+
+    <div class="header-actions">
+        <div class="action">
+            <button type="button" class="book-button" onclick="ouvrirLivre()" aria-label="Livre MaTontine">
+                <i class="fa-solid fa-book-open"></i>
+            </button>
+            <span class="action-label">Livre</span>
+        </div>
+
+        <div class="action">
+            <button class="notification-button" onclick="allerNotifications()" aria-label="Notifications">
+                <i class="fa-solid fa-bell"></i>
+                <span class="notification-dot" id="notificationDot">0</span>
+            </button>
+            <span class="action-label">Notifications</span>
+        </div>
+
+        <div class="action">
+            <a href="https://t.me/+VcxWAYs3Ps00NjY0" target="_blank" rel="noopener" class="telegram" aria-label="Groupe Telegram">
+                <i class="fa-brands fa-telegram"></i>
             </a>
-            <a href="retrait.html" class="action-btn btn-retrait">
-                <svg class="btn-icon" viewBox="0 0 24 24">
-                    <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
-                </svg>
-                Retrait
+            <span class="action-label">Telegram</span>
+        </div>
+
+        <div class="action">
+            <a href="profil.html" class="profile" aria-label="Profil">
+                <i class="fa-solid fa-user"></i>
             </a>
-        </div>
-
-        <div class="products-section">
-            <div class="products-scroll" id="productsContainer">
-                <!-- Les produits seront générés dynamiquement -->
-            </div>
-        </div>
-
-        <div id="modal" class="modal">
-            <div class="modal-content">
-                <h3 class="modal-title">Confirmation d'achat</h3>
-                <div class="modal-body">
-                    <p class="confirm-question">Êtes-vous sûr d'acheter ce produit ?</p>
-                    <div class="confirm-details">
-                        <h4 id="modalVipBadge">Produits -A</h4>
-                        <p><strong>Coût:</strong> <span id="modalAmount">5.500 FCFA</span></p>
-                        <p><strong>Bénéfice journalier:</strong> <span id="modalDaily">1.000 FCFA</span></p>
-                        <p><strong>Cycle:</strong> <span id="modalCycle">15 jours</span></p>
-                        <p><strong>Bénéfices total:</strong> <span id="modalTotal">18.750 FCFA</span></p>
-                    </div>
-                </div>
-                <div class="modal-actions">
-                    <button class="btn-cancel" id="btnCancel">Annuler</button>
-                    <button class="btn-confirm" id="confirmBtn">Confirmer</button>
-                </div>
-            </div>
+            <span class="action-label">Profil</span>
         </div>
     </div>
+</header>
 
-    <nav class="bottom-nav">
-        <a class="nav-item active" href="accueil.html"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span class="nav-label">Accueil</span></a>
-        <a class="nav-item" href="machine.html"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg><span class="nav-label">Actifs</span></a>
-        <a class="nav-item" href="equipe.html"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg><span class="nav-label">Partage</span></a>
-        <a class="nav-item" href="solde.html"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg><span class="nav-label">Compte</span></a>
-    </nav>
+<div class="container">
 
-    <script type="module">
-    // --- Import Firebase ---
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
-    import { 
-        getAuth, 
-        onAuthStateChanged, 
-        createUserWithEmailAndPassword, 
-        signInWithEmailAndPassword 
-    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
-    import { getDatabase, ref, set, get, onValue, push, update, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-database.js";
-    import { getStorage } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-storage.js";
+    <div class="welcome">
+        <h2>Bienvenue sur MaTontine</h2>
+        <p>Voici le résumé de votre espace membre.</p>
+    </div>
 
-    // --- Configuration Firebase (SCHWEPPES) ---
-    const firebaseConfig = {
-        apiKey: "AIzaSyATz_ogu08DUoKSYKy6t2cHWdleUD-Fbrk",
-        authDomain: "schweppes-15df3.firebaseapp.com",
-        databaseURL: "https://schweppes-15df3-default-rtdb.firebaseio.com",
-        projectId: "schweppes-15df3",
-        storageBucket: "schweppes-15df3.firebasestorage.app",
-        messagingSenderId: "1011077098372",
-        appId: "1:1011077098372:web:64f9ad3a8e93f68c070bd1"
-    };
+    <div id="contributionLockBanner" class="contribution-lock-banner">
+        <i class="fa-solid fa-lock"></i>
+        <span id="contributionLockText">
+            Vous avez une contribution en attente : vous ne pouvez pas en lancer une nouvelle tant qu'elle n'est pas en progression.
+        </span>
+    </div>
 
-        // --- Initialisation Firebase ---
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getDatabase(app);
-        const storage = getStorage(app);
+    <div id="accountStatus" class="account-status">
+        <i class="fa-solid fa-circle-check"></i>
+        <span>Vérification du statut de votre compte...</span>
+    </div>
 
-        // --- Variables globales ---
-        let currentUser = null;
-        let currentSolde = 0;
-        let currentProduct = null;
+    <div id="accountAlert" class="account-alert">
+        <strong>
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            Compte bloqué
+        </strong>
+        <p id="blockReason"></p>
+        <p>Contactez l'administration pour demander un déblocage.</p>
+    </div>
 
-        // --- Configuration des produits ---
-        const PRODUCT_CONFIG = {
-    1: {
-        productId: 1,
-        nom: "Produits -A",
-        price: 5500,
-        dailyRevenue: 1050,
-        cycleDuration: 21,
-        totalRevenue: 22050,
-        limit: 1,
-        gradient: "linear-gradient(135deg, #8B4513, #A0522D)",
-        image: "https://image.noelshack.com/fichiers/2026/06/4/1770278526-photoroom-20260205-080142415.png"
-    },
+    <div class="balance-card">
+        <div class="balance-grid">
+            <div class="balance-item">
+                <p>Total Contribué</p>
+                <h1 id="totalContribue">0 F</h1>
+            </div>
 
-    2: {
-        productId: 2,
-        nom: "Produits -B",
-        price: 10500,
-        dailyRevenue: 2570,
-        cycleDuration: 17,
-        totalRevenue: 43690,
-        limit: 1,
-        gradient: "linear-gradient(135deg, #CD853F, #DEB887)",
-        image: "https://image.noelshack.com/fichiers/2026/06/4/1770278636-photoroom-20260205-080340644.png"
-    },
+            <div class="balance-item">
+                <p>Gains Attendus</p>
+                <h1 id="gainsAttendus">0 F</h1>
+            </div>
+        </div>
+    </div>
 
-    3: {
-        productId: 3,
-        nom: "Produits -C",
-        price: 18000,
-        dailyRevenue: 4050,
-        cycleDuration: 17,
-        totalRevenue: 68850,
-        limit: 1,
-        gradient: "linear-gradient(135deg, #D2691E, #F4A460)",
-        image: "https://image.noelshack.com/fichiers/2026/06/4/1770278708-photoroom-20260205-080448748.png"
-    },
+    <h3 class="section-title" id="titrePaiementsDepots">Mes paiements et dépôts</h3>
 
-    4: {
-        productId: 4,
-        nom: "Produits -D",
-        price: 35000,
-        dailyRevenue: 7090,
-        cycleDuration: 17,
-        totalRevenue: 120530,
-        limit: 1,
-        gradient: "linear-gradient(135deg, #8B4513, #CD853F)",
-        image: "https://image.noelshack.com/fichiers/2026/06/4/1770284928-photoroom-20260205-094822689.png"
-    },
+    <div id="avisPaiement" class="payment-notice">
+        <div class="payment-notice-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <div>
+            <strong>Paiement obligatoire sous 24 h</strong>
+            <p>Vous devez payer dans les 24 heures qui suivent votre jumelage. Sans paiement dans ce délai, votre jumelage sera annulé et votre compte sera bloqué.</p>
+        </div>
+    </div>
 
-    5: {
-        productId: 5,
-        nom: "Produits -E",
-        price: 100000,
-        dailyRevenue: 25500,
-        cycleDuration: 14,
-        totalRevenue: 357000,
-        limit: 5,
-        gradient: "linear-gradient(135deg, #A0522D, #DEB887)",
-        image: "https://image.noelshack.com/fichiers/2026/06/4/1770285079-photoroom-20260205-095054287.png"
-    },
+    <div id="jumelagesActifsContainer">
+        <div class="empty">Chargement...</div>
+    </div>
 
-    6: {
-        productId: 6,
-        nom: "Produits -F",
-        price: 200000,
-        dailyRevenue: 48000,
-        cycleDuration: 12,
-        totalRevenue: 577200,
-        limit: 10,
-        gradient: "linear-gradient(135deg, #8B4513, #F4A460)",
-        image: "https://image.noelshack.com/fichiers/2026/06/4/1770286242-photoroom-20260205-101025558.png"
-    }
+    <h3 class="section-title" id="titreRetraitsParrainage">Retraits de parrainage</h3>
+
+    <div id="retraitsParrainageContainer">
+        <div class="empty">Aucun retrait de parrainage.</div>
+    </div>
+
+    <h3 class="section-title">Mes notifications</h3>
+
+    <div class="notification-box" id="notifications">
+        <div class="notification-item">
+            <i class="fa-solid fa-bell"></i>
+            Bienvenue sur MaTontine.
+        </div>
+    </div>
+
+    <h3 class="section-title">Vue d'ensemble</h3>
+
+    <div class="stats">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-rotate"></i></div>
+            <p>Contributions en cours</p>
+            <h3 id="contributionsActives">0</h3>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
+            <p>En attente de réception</p>
+            <h3 id="attenteReception">0</h3>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-people-arrows"></i></div>
+            <p>Jumelages effectués</p>
+            <h3 id="jumelages">0</h3>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-file-circle-check"></i></div>
+            <p>Demandes enregistrées</p>
+            <h3 id="totalDemandes">0</h3>
+        </div>
+    </div>
+
+    <h3 class="section-title">Mes dernières demandes</h3>
+
+    <div id="historique">
+        <div class="empty">Chargement...</div>
+    </div>
+
+    <h3 class="section-title">Groupe</h3>
+
+    <a href="groupe.html" class="groupe-card">
+        <div class="groupe-icone"><i class="fa-solid fa-user-group"></i></div>
+        <div>
+            <strong>Discussion du groupe</strong>
+            <span>Échangez avec les membres et envoyez des photos</span>
+        </div>
+        <i class="fa-solid fa-chevron-right"></i>
+    </a>
+
+    <h3 class="section-title">Assistance</h3>
+
+    <div class="assistance-card">
+        <h3 style="color:var(--gold)">
+            <i class="fa-solid fa-headset"></i>
+            Besoin d'aide ?
+        </h3>
+
+        <p>
+            Une question sur un paiement, un jumelage ou votre compte ?
+            Contactez notre assistance.
+        </p>
+
+        <a href="assistance.html">
+            <i class="fa-solid fa-comments"></i>
+            Contacter l'assistance
+        </a>
+    </div>
+
+    <button class="logout-btn" id="btnDeconnexion">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        Se déconnecter
+    </button>
+
+</div>
+
+<!-- FENÊTRE LIVRE : COMMENT FONCTIONNE TONTIGO / MATONTINE -->
+<div class="book-modal" id="bookModal" role="dialog" aria-modal="true" aria-labelledby="bookTitle">
+    <div class="book-content">
+        <div class="book-header">
+            <h3 id="bookTitle"><i class="fa-solid fa-book-open"></i> Livre — Fonctionnement</h3>
+            <button type="button" class="book-close" onclick="fermerLivre()">Fermer</button>
+        </div>
+
+        <p class="book-intro">
+            Retrouvez ici toutes les informations essentielles pour comprendre le fonctionnement de la plateforme, les délais, les jumelages et les règles de participation.
+        </p>
+
+        <div class="book-chapter">
+            <h4><i class="fa-solid fa-wallet"></i> 1. Lancer une contribution</h4>
+            <p>Choisissez un cycle et un montant depuis l'onglet <strong>Contribuer</strong>. Vous ne pouvez pas lancer une nouvelle contribution tant que la précédente n'est pas en progression. Assurez-vous que votre numéro de réception est bien renseigné dans votre <strong>Profil</strong>.</p>
+        </div>
+
+        <div class="book-chapter">
+            <h4><i class="fa-solid fa-people-arrows"></i> 2. Jumelage et délai de 24 h</h4>
+            <p>Lorsqu'un jumelage est attribué, le payeur dispose de <strong>24 heures</strong> pour effectuer le dépôt et le déclarer. Passé ce délai sans paiement, l'algorithme bloque le compte, annule les jumelages et rejumelle automatiquement.</p>
+        </div>
+
+        <div class="book-chapter">
+            <h4><i class="fa-solid fa-handshake"></i> 3. Dépôt, preuve et confirmation</h4>
+            <p>Après le transfert, le payeur joint une preuve si besoin et clique sur <strong>J'ai effectué le dépôt</strong>. Le bénéficiaire peut consulter et télécharger la preuve, puis cliquer sur <strong>J'ai bien reçu l'argent</strong> ou signaler s'il n'a rien reçu.</p>
+        </div>
+
+        <div class="book-chapter">
+            <h4><i class="fa-solid fa-clock-rotate-left"></i> 4. Déroulement du cycle et gains</h4>
+            <p>Une fois les paiements confirmés, le cycle suit son compte à rebours jusqu'à son terme, puis passe en attente de réception des bénéfices.</p>
+        </div>
+
+        <div class="book-chapter">
+            <h4><i class="fa-solid fa-users"></i> 5. Parrainage et sécurité</h4>
+            <p>Partagez votre lien depuis <strong>Parrainage</strong> pour suivre vos filleuls et vos commissions. Ne communiquez jamais votre mot de passe ou vos codes personnels.</p>
+        </div>
+    </div>
+</div>
+
+<!-- FENÊTRE DE MESSAGERIE -->
+<div class="chat-modal" id="chatModal">
+    <div class="chat-content">
+
+        <div class="chat-header">
+            <h3><i class="fa-solid fa-comments"></i> Messagerie privée</h3>
+            <button class="chat-close" onclick="fermerChat()">Fermer</button>
+        </div>
+
+        <p id="chatContact" class="chat-contact"></p>
+
+        <div id="chatMessages" class="chat-messages">
+            <div class="empty">Chargement des messages...</div>
+        </div>
+
+        <div class="chat-form">
+
+            <input
+                id="chatInput"
+                type="text"
+                maxlength="1000"
+                placeholder="Écrire un message..."
+            >
+
+            <input
+                type="file"
+                id="chatPhoto"
+                accept="image/jpeg,image/png,image/webp"
+                hidden
+            >
+
+            <button
+                type="button"
+                id="chatPhotoButton"
+                onclick="document.getElementById('chatPhoto').click()"
+                aria-label="Envoyer une photo"
+            >
+                <i class="fa-solid fa-camera"></i>
+            </button>
+
+            <button
+                type="button"
+                onclick="envoyerChat()"
+                id="chatSendButton"
+                aria-label="Envoyer"
+            >
+                <i class="fa-solid fa-paper-plane"></i>
+            </button>
+
+        </div>
+
+        <p id="photoSelection" class="photo-selection"></p>
+
+        <p class="chat-warning">
+            Ne communiquez jamais votre mot de passe ou vos codes de validation.
+        </p>
+
+    </div>
+</div>
+
+<!-- BOUTON WHATSAPP FLOTTANT (déplaçable) avec compteur rouge de messages du groupe -->
+<a id="whatsappFloat" href="groupe.html" aria-label="Groupe MaTontine">
+    <i class="fa-brands fa-whatsapp"></i>
+    <span class="whatsapp-dot" id="whatsappDot">0</span>
+</a>
+
+<!-- MENU DE NAVIGATION -->
+<nav>
+    <a href="accueil.html" class="active">
+        <i class="fa-solid fa-house"></i><span>Accueil</span>
+    </a>
+
+    <a href="contributions.html" id="navContribuer">
+        <i class="fa-solid fa-wallet"></i><span>Contribuer</span>
+    </a>
+
+    <a href="jumelages.html">
+        <i class="fa-solid fa-people-arrows"></i><span>Jumelages</span>
+    </a>
+
+    <a href="parrainage.html">
+        <i class="fa-solid fa-users"></i><span>Parrainage</span>
+    </a>
+
+    <a href="profil.html">
+        <i class="fa-solid fa-user"></i><span>Profil</span>
+    </a>
+
+    <a href="historique.html">
+        <i class="fa-solid fa-clock-rotate-left"></i>
+        <span>Historique</span>
+    </a>
+</nav>
+
+<script type="module">
+
+import {
+    initializeApp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+    getAuth,
+    onAuthStateChanged,
+    signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+    getDatabase,
+    ref,
+    get,
+    update,
+    push,
+    set,
+    runTransaction,
+    onValue
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+
+/* CONFIGURATION FIREBASE */
+
+const firebaseConfig = {
+    apiKey: "AIzaSyC6dju32G1ILcNaeB4kZc2VltTpJmVIS20",
+    authDomain: "matontine-beefb.firebaseapp.com",
+    databaseURL: "https://matontine-beefb-default-rtdb.firebaseio.com",
+    projectId: "matontine-beefb",
+    storageBucket: "matontine-beefb.firebasestorage.app",
+    messagingSenderId: "642250537489",
+    appId: "1:642250537489:web:562ebb2e83d1f51c7c4fb0"
 };
 
-        // --- Fonctions utilitaires ---
-        function formatCurrency(value) {
-            return new Intl.NumberFormat('fr-FR').format(value) + " FCFA";
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+
+/* CONFIGURATION CLOUDINARY */
+
+const CLOUD_NAME = "zlpdwpfe";
+const UPLOAD_PRESET = "tontigo_support";
+
+const CLOUDINARY_URL =
+    `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`;
+
+
+/* LIMITES PAR JUMELAGE */
+
+const MAX_DEPOTS_PAR_JUMELAGE = 2;   // nombre de fois où le payeur peut cliquer « J'ai effectué le dépôt »
+const MAX_REFUS_PAR_JUMELAGE = 2;    // nombre de fois où le bénéficiaire peut cliquer « Je n'ai pas reçu »
+const MOTIF_BLOCAGE_REFUS = "Dépôt refusé à 2 reprises par le bénéficiaire.";
+
+
+/* VARIABLES */
+
+let currentUserUid = null;
+let demandesUtilisateur = {};
+let matchesUtilisateur = {};
+let profilUtilisateur = {};
+const preuvesEnAttenteParMatch = {};
+const cacheNumerosReception = {};
+
+let moteurEnCours = false;
+let moteurRelanceDemandee = false;
+let moteurDebounce = null;
+let moteurTimer = null;
+let renderJumelagesToken = 0;
+
+let syncExpiresEnCours = false;
+
+let cycleTimer = null;
+let verificationCyclesEnCours = false;
+let ecouteursActifs = false;
+
+let compteBloque = false;
+let contributionBloquéeEnAttente = false;
+let conversationActive = "";
+let ecouteChat = null;
+let ecouteCompte = null;
+let ecouteMessagesNotifications = null;
+let ecouteGroupeNotifications = null;
+
+let nombreMessagesNonLus = 0;
+let compteurMessagesPrecedent = 0;
+let messagesGroupeNonLus = 0;
+let compteurGroupePrecedent = 0;
+
+let notificationsVues = new Set();
+
+const $ = id => document.getElementById(id);
+
+
+/* FENÊTRE LIVRE */
+
+window.ouvrirLivre = function() {
+    const modal = $("bookModal");
+    if (modal) modal.classList.add("open");
+};
+
+window.fermerLivre = function() {
+    const modal = $("bookModal");
+    if (modal) modal.classList.remove("open");
+};
+
+$("bookModal").addEventListener("click", event => {
+    if (event.target === $("bookModal")) {
+        window.fermerLivre();
+    }
+});
+
+
+/* OUTILS */
+
+function formatF(n) {
+    return Number(n || 0).toLocaleString("fr-FR") + " F";
+}
+
+function formatCFA(n) {
+    return Number(n || 0).toLocaleString("fr-FR") + " F CFA";
+}
+
+function echapper(v) {
+    return String(v ?? "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    })[c]);
+}
+
+function dureeCycle(req) {
+    const valeur = req.cycle || req.dureeJours || req.duree || 0;
+    const resultat = String(valeur).match(/\d+/);
+    return Number(resultat ? resultat[0] : 0);
+}
+
+function estAnnule(req) {
+    return [
+        "annule",
+        "annulee",
+        "annulée",
+        "refuse",
+        "rejete",
+        "rejetee"
+    ].includes(String(req.statut || "").toLowerCase());
+}
+
+function nombre(valeur) {
+    const n = Number(valeur);
+    return Number.isFinite(n) ? Math.max(0, n) : 0;
+}
+
+
+/* CONTRÔLE : INTERDIRE DE LANCER UNE NOUVELLE CONTRIBUTION TANT QUE L'AUTRE N'EST PAS EN PROGRESSION */
+
+function verifierContributionEnProgression(demandes) {
+    const liste = Object.values(demandes || {});
+
+    const bloquante = liste.find(d => {
+        if (!d || estAnnule(d)) return false;
+        const st = String(d.statut || "").toLowerCase();
+        return st !== "en_cours" && st !== "termine";
+    });
+
+    contributionBloquéeEnAttente = Boolean(bloquante);
+
+    const banner = $("contributionLockBanner");
+    const lockText = $("contributionLockText");
+    const navContribuer = $("navContribuer");
+
+    if (banner) {
+        banner.classList.toggle("visible", contributionBloquéeEnAttente);
+    }
+
+    if (bloquante && lockText) {
+        const statutLabel = String(bloquante.statut || "").replace(/_/g, " ");
+        lockText.textContent = `Nouvelle contribution bloquée : votre contribution de ${formatF(bloquante.montant)} (${statutLabel}) doit d'abord être en progression.`;
+    }
+
+    if (navContribuer) {
+        navContribuer.dataset.locked = contributionBloquéeEnAttente ? "1" : "0";
+    }
+
+    if (currentUserUid) {
+        update(ref(db, `users/${currentUserUid}`), {
+            bloquerNouvelleContribution: contributionBloquéeEnAttente,
+            statutContributionVerrou: contributionBloquéeEnAttente ? (bloquante.statut || "en_attente") : "libre"
+        }).catch(() => {});
+    }
+}
+
+window.peutLancerNouvelleContribution = function() {
+    if (compteBloque) {
+        return {
+            autorise: false,
+            raison: "Votre compte est bloqué."
+        };
+    }
+    if (contributionBloquéeEnAttente) {
+        return {
+            autorise: false,
+            raison: "Vous ne pouvez pas lancer une nouvelle contribution tant que la précédente n'est pas en progression."
+        };
+    }
+    return { autorise: true, raison: "" };
+};
+
+$("navContribuer").addEventListener("click", event => {
+    const check = window.peutLancerNouvelleContribution();
+    if (!check.autorise) {
+        event.preventDefault();
+        alert(check.raison);
+    }
+});
+
+
+/* NOTIFICATIONS GÉNÉRALES */
+
+function afficherNotification(message, identifiant = "") {
+
+    if (identifiant && notificationsVues.has(identifiant)) return;
+
+    if (identifiant) notificationsVues.add(identifiant);
+
+    const zone = $("notifications");
+
+    const vide = zone.querySelector(".empty");
+    if (vide) vide.remove();
+
+    const item = document.createElement("div");
+    item.className = "notification-item";
+
+    const icone = document.createElement("i");
+    icone.className = "fa-solid fa-bell";
+
+    const texte = document.createElement("span");
+    texte.textContent = message;
+
+    const date = document.createElement("small");
+    date.className = "notification-date";
+    date.textContent = new Date().toLocaleString("fr-FR");
+
+    item.append(icone, texte, date);
+    zone.prepend(item);
+
+    while (zone.children.length > 50) {
+        zone.lastElementChild.remove();
+    }
+}
+
+
+/* COMPTEUR DE MESSAGES NON LUS */
+
+function actualiserBadgeMessages() {
+
+    const badge = $("notificationDot");
+
+    if (!badge) return;
+
+    badge.textContent =
+        nombreMessagesNonLus > 99
+            ? "99+"
+            : String(nombreMessagesNonLus);
+
+    badge.classList.toggle(
+        "visible",
+        nombreMessagesNonLus > 0
+    );
+}
+
+
+/* BADGE ROUGE SUR LE BOUTON WHATSAPP */
+
+function cleDerniereLectureGroupe(uid) {
+    return `matontine_groupe_last_read_${uid}`;
+}
+
+function lireDerniereLectureGroupe(uid) {
+    try {
+        return Number(localStorage.getItem(cleDerniereLectureGroupe(uid)) || 0);
+    } catch (e) {
+        return 0;
+    }
+}
+
+function marquerGroupeCommeLu(uid) {
+    if (!uid) return;
+    try {
+        localStorage.setItem(cleDerniereLectureGroupe(uid), String(Date.now()));
+    } catch (e) {}
+    messagesGroupeNonLus = 0;
+    compteurGroupePrecedent = 0;
+    actualiserBadgeWhatsApp();
+}
+
+function actualiserBadgeWhatsApp() {
+    const dot = $("whatsappDot");
+    if (!dot) return;
+
+    dot.textContent =
+        messagesGroupeNonLus > 99
+            ? "99+"
+            : String(messagesGroupeNonLus);
+
+    dot.classList.toggle(
+        "visible",
+        messagesGroupeNonLus > 0
+    );
+}
+
+function surveillerGroupe(uid) {
+
+    if (ecouteGroupeNotifications) {
+        ecouteGroupeNotifications();
+        ecouteGroupeNotifications = null;
+    }
+
+    messagesGroupeNonLus = 0;
+    compteurGroupePrecedent = 0;
+    actualiserBadgeWhatsApp();
+
+    ecouteGroupeNotifications = onValue(
+        ref(db, "groupeChat"),
+
+        snapshot => {
+
+            const messages = snapshot.val() || {};
+            const derniereLecture = lireDerniereLectureGroupe(uid);
+            let nonLus = 0;
+
+            for (const msg of Object.values(messages)) {
+                if (!msg) continue;
+                if (msg.expediteurUid === uid) continue;
+                if (Number(msg.date || 0) > derniereLecture) {
+                    nonLus++;
+                }
+            }
+
+            const difference = nonLus - compteurGroupePrecedent;
+
+            messagesGroupeNonLus = nonLus;
+            actualiserBadgeWhatsApp();
+
+            if (difference > 0) {
+                afficherNotification(
+                    difference === 1
+                        ? "Nouveau message dans le groupe."
+                        : `${difference} nouveaux messages dans le groupe.`,
+                    `groupe_msg_${nonLus}`
+                );
+            }
+
+            compteurGroupePrecedent = nonLus;
+
+        },
+
+        error => {
+            console.error("Erreur surveillance groupe :", error);
+        }
+    );
+
+}
+
+
+/* SURVEILLER LES MESSAGES REÇUS */
+
+function surveillerMessages(uid) {
+
+    if (ecouteMessagesNotifications) {
+        ecouteMessagesNotifications();
+        ecouteMessagesNotifications = null;
+    }
+
+    nombreMessagesNonLus = 0;
+    compteurMessagesPrecedent = 0;
+    actualiserBadgeMessages();
+
+    ecouteMessagesNotifications = onValue(
+        ref(db, "messagesPrives"),
+
+        snapshot => {
+
+            const conversations = snapshot.val() || {};
+            let total = 0;
+
+            for (const [conversationId, messages] of Object.entries(conversations)) {
+                if (!conversationId.split("_").includes(uid)) continue;
+
+                for (const message of Object.values(messages || {})) {
+                    if (!message) continue;
+                    if (message.expediteur === uid) continue;
+                    if (message.luPar?.[uid] !== true) {
+                        total++;
+                    }
+                }
+            }
+
+            const difference = total - compteurMessagesPrecedent;
+
+            nombreMessagesNonLus = total;
+
+            actualiserBadgeMessages();
+
+            if (difference > 0) {
+
+                afficherNotification(
+                    difference === 1
+                        ? "Vous avez reçu un nouveau message."
+                        : `Vous avez reçu ${difference} nouveaux messages.`,
+                    `nouveaux_messages_${total}`
+                );
+
+            }
+
+            compteurMessagesPrecedent = total;
+
+        },
+
+        error => {
+            console.error("Erreur notifications messages :", error);
+        }
+    );
+
+}
+
+
+/* DÉCONNEXION */
+
+$("btnDeconnexion").addEventListener("click", async () => {
+
+    if (!confirm("Voulez-vous vraiment vous déconnecter ?")) return;
+
+    try {
+        if (ecouteCompte) { ecouteCompte(); ecouteCompte = null; }
+        if (ecouteMessagesNotifications) { ecouteMessagesNotifications(); ecouteMessagesNotifications = null; }
+        if (ecouteGroupeNotifications) { ecouteGroupeNotifications(); ecouteGroupeNotifications = null; }
+        await signOut(auth);
+        window.location.replace("index.html");
+    } catch (error) {
+        console.error("Erreur de déconnexion :", error);
+        alert("Erreur pendant la déconnexion.");
+    }
+
+});
+
+
+window.allerNotifications = function() {
+
+    $("notifications").scrollIntoView({
+        behavior:"smooth",
+        block:"center"
+    });
+
+};
+
+
+/* STATUT DU COMPTE */
+
+function verifierStatutCompte(profil) {
+
+    profilUtilisateur = profil || {};
+
+    const etaitBloque = compteBloque;
+    compteBloque = profilUtilisateur.statut === "bloque";
+
+    const zone = $("accountStatus");
+    const alerte = $("accountAlert");
+
+    if (compteBloque) {
+
+        zone.classList.add("blocked");
+
+        zone.innerHTML = `
+            <i class="fa-solid fa-ban"></i>
+            <span>Votre compte est bloqué.</span>
+        `;
+
+        alerte.style.display = "block";
+
+        $("blockReason").textContent =
+            profilUtilisateur.motifBlocage ||
+            "Veuillez contacter l'administration.";
+
+        afficherNotification(
+            "Votre compte est bloqué. Contactez l'administration.",
+            "compte_bloque"
+        );
+
+    } else {
+
+        zone.classList.remove("blocked");
+
+        zone.innerHTML = `
+            <i class="fa-solid fa-circle-check"></i>
+            <span>Votre compte est actif.</span>
+        `;
+
+        alerte.style.display = "none";
+
+    }
+
+    if (etaitBloque !== compteBloque) {
+        afficherJumelages(Object.values(matchesUtilisateur));
+    }
+}
+
+function surveillerCompte(uid) {
+
+    if (ecouteCompte) {
+        ecouteCompte();
+        ecouteCompte = null;
+    }
+
+    ecouteCompte = onValue(
+        ref(db, `users/${uid}`),
+
+        snapshot => {
+            const profil = snapshot.val() || {};
+            if (profil.numeroReception) {
+                cacheNumerosReception[uid] = profil.numeroReception;
+            }
+            verifierStatutCompte(profil);
+        },
+
+        error => {
+            console.error("Erreur statut compte :", error);
         }
 
-        function showNotification(message, type = 'success') {
-            const notif = document.createElement('div');
-            notif.style.cssText = `
-                position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
-                background: ${type === 'success' ? 'linear-gradient(135deg, #4CAF50, #45a049)' : 'linear-gradient(135deg, #f44336, #e53935)'};
-                color: white; padding: 15px 25px; border-radius: 12px; z-index: 10000;
-                font-size: 14px; font-weight: 600; box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-                animation: slideDown 0.3s ease-out;
-            `;
-            notif.textContent = message;
-            document.body.appendChild(notif);
-            setTimeout(() => {
-                notif.style.animation = 'slideUp 0.3s ease-out';
-                setTimeout(() => notif.remove(), 300);
-            }, 3000);
+    );
+
+}
+
+
+/* RÉCUPÉRATION PARALLÈLE DES NUMÉROS DE RÉCEPTION */
+
+async function recupererNumeroReception(uid) {
+
+    if (!uid) return "";
+
+    if (cacheNumerosReception[uid] !== undefined) {
+        return cacheNumerosReception[uid];
+    }
+
+    try {
+        const profil = await get(ref(db, `users/${uid}/numeroReception`));
+        const numero = profil.exists() ? (profil.val() || "") : "";
+        cacheNumerosReception[uid] = numero;
+        return numero;
+    } catch (error) {
+        console.error("Erreur numéro de réception :", error);
+        return "";
+    }
+}
+
+async function hydraterNumerosReception(matches) {
+    const uidsManquants = [...new Set(
+        matches
+            .filter(m => m.role === "payeur" && !m.beneficiaireNumeroReception && m.beneficiaireUid && cacheNumerosReception[m.beneficiaireUid] === undefined)
+            .map(m => m.beneficiaireUid)
+    )];
+
+    if (!uidsManquants.length) return;
+
+    await Promise.all(uidsManquants.map(uid => recupererNumeroReception(uid)));
+}
+
+
+/* COMPTE À REBOURS */
+
+function formaterCompteARebours(dateFin) {
+
+    const restant = nombre(dateFin) - Date.now();
+
+    if (!dateFin || restant <= 0) {
+        return "Cycle terminé";
+    }
+
+    const jours = Math.floor(restant / 86400000);
+    const heures = Math.floor((restant % 86400000) / 3600000);
+    const minutes = Math.floor((restant % 3600000) / 60000);
+    const secondes = Math.floor((restant % 60000) / 1000);
+
+    return `${jours}j ${heures}h ${minutes}min ${secondes}s`;
+}
+
+function formaterDelai(dateFin) {
+
+    const restant = nombre(dateFin) - Date.now();
+
+    if (restant <= 0) return "Délai dépassé";
+
+    const heures = Math.floor(restant / 3600000);
+    const minutes = Math.floor((restant % 3600000) / 60000);
+
+    return `${heures}h ${minutes}min`;
+}
+
+function calculerPourcentageCycle(debut, fin) {
+    if (!debut || !fin || fin <= debut) return 0;
+    const pct = ((Date.now() - debut) / (fin - debut)) * 100;
+    return Math.min(100, Math.max(0, Math.round(pct)));
+}
+
+function libelleCycle(pct) {
+    if (pct >= 100) return "Cycle terminé";
+    if (pct > 0) return "Cycle en cours";
+    return "En cours de progression";
+}
+
+function actualiserComptesCycles() {
+
+    const now = Date.now();
+
+    document.querySelectorAll("[data-cycle-end]").forEach(element => {
+        const dateFin = Number(element.dataset.cycleEnd);
+        const texte = formaterCompteARebours(dateFin);
+        if (element.textContent !== texte) {
+            element.textContent = texte;
+        }
+        if (dateFin > 0 && now >= dateFin && element.style.color !== "rgb(143, 202, 145)") {
+            element.style.color = "#8fca91";
+        }
+    });
+
+    document.querySelectorAll("[data-progress-start]").forEach(box => {
+        const pct = calculerPourcentageCycle(
+            Number(box.dataset.progressStart),
+            Number(box.dataset.progressEnd)
+        );
+        const fill = box.querySelector(".progress-fill");
+        const val = box.querySelector(".progress-value");
+        const lbl = box.querySelector(".progress-label");
+        if (fill) fill.style.width = pct + "%";
+        if (val && val.textContent !== pct + " %") val.textContent = pct + " %";
+        const labelText = libelleCycle(pct);
+        if (lbl && lbl.textContent !== labelText) lbl.textContent = labelText;
+    });
+
+    document.querySelectorAll("[data-payment-end]").forEach(element => {
+        const dateFin = Number(element.dataset.paymentEnd);
+        const texte = formaterDelai(dateFin);
+        if (element.textContent !== texte) {
+            element.textContent = texte;
+        }
+        if (dateFin <= now && element.style.color !== "rgb(255, 77, 77)") {
+            element.style.color = "#ff4d4d";
+        }
+    });
+
+}
+
+
+/* FIN DES CYCLES */
+
+async function verifierCyclesTermines(demandes) {
+
+    if (!currentUserUid || verificationCyclesEnCours || compteBloque) {
+        return;
+    }
+
+    const maintenant = Date.now();
+    const updates = {};
+
+    for (const [id, demande] of Object.entries(demandes || {})) {
+        const dateFin = nombre(demande.dateFinCycle);
+        if (
+            demande.statut === "en_cours" &&
+            dateFin > 0 &&
+            maintenant >= dateFin
+        ) {
+            updates[`contributionRequests/${currentUserUid}/${id}/statut`] =
+                "en_attente_reception_benefices";
+            updates[`contributionRequests/${currentUserUid}/${id}/dateCycleTermine`] =
+                maintenant;
+        }
+    }
+
+    if (!Object.keys(updates).length) return;
+
+    verificationCyclesEnCours = true;
+
+    try {
+        await update(ref(db), updates);
+    } catch (error) {
+        console.error("Erreur de mise à jour du cycle :", error);
+    } finally {
+        verificationCyclesEnCours = false;
+    }
+
+}
+
+function demarrerCompteCycles() {
+
+    if (cycleTimer) clearInterval(cycleTimer);
+
+    actualiserComptesCycles();
+
+    cycleTimer = setInterval(() => {
+        actualiserComptesCycles();
+        verifierCyclesTermines(demandesUtilisateur);
+    }, 1000);
+
+}
+
+
+/* VERROU DU MOTEUR */
+
+async function prendreVerrou() {
+
+    const token = currentUserUid + "_" + Date.now();
+
+    const resultat = await runTransaction(
+        ref(db, "system/jumelageLock"),
+
+        actuel => {
+
+            if (actuel && Number(actuel.expiresAt || 0) > Date.now()) {
+                return;
+            }
+
+            return {
+                token,
+                expiresAt:Date.now() + 12000
+            };
+
+        },
+
+        { applyLocally:false }
+    );
+
+    if (!resultat.committed) return null;
+
+    return resultat.snapshot.val()?.token === token ? token : null;
+
+}
+
+async function libererVerrou(token) {
+
+    if (!token) return;
+
+    await runTransaction(
+        ref(db, "system/jumelageLock"),
+
+        actuel => {
+            if (!actuel || actuel.token !== token) return;
+            return null;
+        },
+
+        { applyLocally:false }
+    );
+
+}
+
+
+/* CALCUL DU GAIN & CALCUL EXACT DES PARTIELS */
+
+function cheminBeneficiaire(benef) {
+    return benef.typeDemande === "retrait_parrainage"
+        ? `demandesRetraitParrainage/${benef.uid}/${benef.demandeId}`
+        : `contributionRequests/${benef.uid}/${benef.demandeId}`;
+}
+
+function calculerGain(req) {
+
+    if (!req) return 0;
+
+    if (req.gainPrevu !== undefined && req.gainPrevu !== null && Number(req.gainPrevu) > 0) {
+        return nombre(req.gainPrevu);
+    }
+
+    const montant = nombre(req.montantInitial || req.montant);
+    const taux = nombre(req.taux || req.tauxAnnonce);
+
+    if (montant > 0) {
+        return Math.round(montant * (1 + taux / 100));
+    }
+
+    return 0;
+
+}
+
+/**
+ * Calcule l'état réel d'une demande bénéficiaire en s'appuyant sur tous les jumelages
+ * enregistrés pour cette demande afin d'éviter qu'un bénéficiaire ayant déjà reçu/réservé
+ * son dû (ex: 10 000 F) reçoive encore un autre jumelage de 10 000 F.
+ */
+function calculerEtatReelBeneficiaire(benefUid, demandeId, req, tousMatches) {
+    const gainTotal = calculerGain(req);
+    const recuEnregistre = nombre(req.montantRecu);
+
+    const matchesDedupliques = new Map();
+    for (const [uid, liste] of Object.entries(tousMatches || {})) {
+        for (const [mId, m] of Object.entries(liste || {})) {
+            if (!m) continue;
+            if (["expire", "annule"].includes(String(m.statut || "").toLowerCase())) continue;
+            if (m.beneficiaireUid === benefUid && m.demandeBenefId === demandeId) {
+                const cle = m.id || mId;
+                if (!matchesDedupliques.has(cle)) {
+                    matchesDedupliques.set(cle, m);
+                }
+            }
+        }
+    }
+
+    let reserveActiveMatches = 0;
+    let confirmeMatches = 0;
+
+    for (const m of matchesDedupliques.values()) {
+        const part = nombre(m.montantPaiement || m.montant);
+        if (part <= 0) continue;
+        if (m.statut === "confirme") {
+            confirmeMatches += part;
+        } else {
+            reserveActiveMatches += part;
+        }
+    }
+
+    const recuReel = Math.max(recuEnregistre, confirmeMatches);
+    // La réserve ne doit compter que les jumelages non encore confirmés,
+    // tout en restant cohérente avec gainTotal - recuReel.
+    const reserveReelle = Math.min(
+        Math.max(0, gainTotal - recuReel),
+        Math.max(reserveActiveMatches, nombre(req.montantReserve))
+    );
+
+    const resteDisponible = Math.max(0, gainTotal - recuReel - reserveReelle);
+
+    return {
+        gainTotal,
+        recuReel,
+        reserveReelle,
+        resteDisponible
+    };
+}
+
+/**
+ * Calcule le budget réel restant à affecter pour un payeur sur une demande donnée.
+ */
+function calculerBudgetReelPayeur(payeurUid, demandeId, req, tousMatches) {
+    const montantInitial = nombre(req.montantInitial || req.montant);
+    if (montantInitial <= 0) return 0;
+
+    const matchesPayeur = new Map();
+    for (const [mId, m] of Object.entries(tousMatches?.[payeurUid] || {})) {
+        if (!m) continue;
+        if (m.role !== "payeur") continue;
+        if (m.demandePayeurId !== demandeId) continue;
+        if (["expire", "annule"].includes(String(m.statut || "").toLowerCase())) continue;
+        const cle = m.id || mId;
+        if (!matchesPayeur.has(cle)) {
+            matchesPayeur.set(cle, m);
+        }
+    }
+
+    let dejaAffecteMatches = 0;
+    for (const m of matchesPayeur.values()) {
+        dejaAffecteMatches += nombre(m.montantPaiement || m.montant);
+    }
+
+    const dejaAffecteChamp = nombre(req.montantAffecte);
+    const affecteReel = Math.max(dejaAffecteMatches, dejaAffecteChamp);
+
+    const budgetChamp = req.montantRestant !== undefined && req.montantRestant !== null
+        ? nombre(req.montantRestant)
+        : Math.max(0, montantInitial - affecteReel);
+
+    return Math.max(0, Math.min(budgetChamp, montantInitial - affecteReel));
+}
+
+
+/* ALGORITHME AUTOMATIQUE DE BLOCAGE (24 H DÉPASSÉES), ANNULATION SYNCHRONISÉE ET REJUMELAGE */
+
+function appliquerExpirationEtBlocageAutomatique({
+    users,
+    toutesDemandes,
+    tousMatches,
+    retraitsParrainage,
+    maintenant
+}) {
+
+    const updates = {};
+    const payeursABloquer = new Set();
+    const beneficiairesRejumeles = [];
+    const jumelagesExpiresTraites = new Set();
+    const demandesBenefImpactees = new Set();
+
+    for (const [uid, liste] of Object.entries(tousMatches || {})) {
+        for (const [matchId, m] of Object.entries(liste || {})) {
+            if (!m) continue;
+            if (["confirme", "expire", "annule"].includes(m.statut)) continue;
+
+            const limite = nombre(m.limitePaiement);
+            if (limite <= 0 || maintenant < limite) continue;
+
+            if (m.statut === "paiement_declare") continue;
+
+            const payeurUid = m.payeurUid || (m.role === "payeur" ? uid : null);
+            if (!payeurUid) continue;
+
+            payeursABloquer.add(payeurUid);
+
+            const cleMatch = `${payeurUid}_${matchId}`;
+            if (!jumelagesExpiresTraites.has(cleMatch)) {
+                jumelagesExpiresTraites.add(cleMatch);
+                const benefUid = m.beneficiaireUid;
+                const montant = nombre(m.montantPaiement || m.montant);
+
+                updates[`jumelages/${payeurUid}/${matchId}/statut`] = "expire";
+                updates[`jumelages/${payeurUid}/${matchId}/dateExpiration`] = maintenant;
+                updates[`jumelages/${payeurUid}/${matchId}/penaliteAppliquee`] = true;
+
+                if (tousMatches[payeurUid]?.[matchId]) {
+                    tousMatches[payeurUid][matchId].statut = "expire";
+                }
+
+                if (benefUid) {
+                    if (tousMatches[benefUid]?.[matchId]) {
+                        tousMatches[benefUid][matchId].statut = "expire";
+                        tousMatches[benefUid][matchId].dateExpiration = maintenant;
+                    }
+                    updates[`jumelages/${benefUid}/${matchId}/statut`] = "expire";
+                    updates[`jumelages/${benefUid}/${matchId}/dateExpiration`] = maintenant;
+
+                    if (m.demandeBenefId) {
+                        demandesBenefImpactees.add(`${benefUid}::${m.demandeBenefId}::${m.typeDemande || "contribution"}`);
+                    }
+
+                    if (benefUid === currentUserUid && montant > 0) {
+                        beneficiairesRejumeles.push({
+                            matchId,
+                            montant
+                        });
+                    }
+                }
+            }
+        }
+    }
+
+    if (!payeursABloquer.size) {
+        return { updates, beneficiairesRejumeles };
+    }
+
+    payeursABloquer.forEach(payeurUid => {
+
+        const userPayeur = users[payeurUid] || {};
+        const motifSysteme = "Paiement non effectué dans le délai de 24 h.";
+
+        if (userPayeur.statut !== "bloque") {
+            userPayeur.statut = "bloque";
+            userPayeur.motifBlocage = motifSysteme;
+            updates[`users/${payeurUid}/statut`] = "bloque";
+            updates[`users/${payeurUid}/motifBlocage`] = motifSysteme;
+            updates[`users/${payeurUid}/dateBlocageAuto`] = maintenant;
+            updates[`system/comptesBloques/${payeurUid}`] = {
+                dateBlocage: maintenant,
+                motif: motifSysteme,
+                bloquePar: "algorithme_24h_sync"
+            };
+            updates[`system/historiqueBlocages/${payeurUid}/${maintenant}`] = {
+                dateBlocage: maintenant,
+                motif: motifSysteme,
+                nom: userPayeur.nom || userPayeur.fullName || "Membre",
+                bloquePar: "algorithme_24h_sync"
+            };
         }
 
-        // --- Gestion du solde ---
-        function setupBalanceListener(uid) {
-            const balanceRef = ref(db, `users/${uid}/balance`);
-            onValue(balanceRef, snapshot => {
-                currentSolde = snapshot.val() || 0;
+        const listeMatchesPayeur = tousMatches[payeurUid] || {};
+        for (const [matchId, m] of Object.entries(listeMatchesPayeur)) {
+            if (!m || m.role !== "payeur") continue;
+            if (["confirme", "expire", "annule"].includes(m.statut)) continue;
+
+            const benefUid = m.beneficiaireUid;
+
+            m.statut = "expire";
+            m.penaliteAppliquee = true;
+
+            updates[`jumelages/${payeurUid}/${matchId}/statut`] = "expire";
+            updates[`jumelages/${payeurUid}/${matchId}/dateExpiration`] = maintenant;
+            updates[`jumelages/${payeurUid}/${matchId}/penaliteAppliquee`] = true;
+
+            if (benefUid) {
+                if (tousMatches[benefUid]?.[matchId]) {
+                    tousMatches[benefUid][matchId].statut = "expire";
+                    tousMatches[benefUid][matchId].dateExpiration = maintenant;
+                }
+                updates[`jumelages/${benefUid}/${matchId}/statut`] = "expire";
+                updates[`jumelages/${benefUid}/${matchId}/dateExpiration`] = maintenant;
+
+                if (m.demandeBenefId) {
+                    demandesBenefImpactees.add(`${benefUid}::${m.demandeBenefId}::${m.typeDemande || "contribution"}`);
+                }
+            }
+        }
+
+        const demandesPayeur = toutesDemandes[payeurUid] || {};
+        for (const [demandeId, d] of Object.entries(demandesPayeur)) {
+            if (!d || estAnnule(d) || d.statut === "termine") continue;
+            if (["en_attente_jumelage", "jumelage_partiel", "en_attente_confirmation", "en_attente_verification", "en_attente_validation"].includes(d.statut)) {
+                d.statut = "annule";
+                d.montantRestant = 0;
+                d.motifAnnulation = motifSysteme;
+                d.dateAnnulation = maintenant;
+                updates[`contributionRequests/${payeurUid}/${demandeId}/statut`] = "annule";
+                updates[`contributionRequests/${payeurUid}/${demandeId}/montantRestant`] = 0;
+                updates[`contributionRequests/${payeurUid}/${demandeId}/motifAnnulation`] = motifSysteme;
+                updates[`contributionRequests/${payeurUid}/${demandeId}/dateAnnulation`] = maintenant;
+            }
+        }
+
+    });
+
+    // Recalcul propre des réserves bénéficiaires après expiration
+    for (const cle of demandesBenefImpactees) {
+        const [benefUid, demandeId, typeDemande] = cle.split("::");
+        const donneesBenef = typeDemande === "retrait_parrainage"
+            ? retraitsParrainage[benefUid]?.[demandeId]
+            : toutesDemandes[benefUid]?.[demandeId];
+
+        if (!donneesBenef) continue;
+
+        const etat = calculerEtatReelBeneficiaire(benefUid, demandeId, donneesBenef, tousMatches);
+        donneesBenef.montantReserve = etat.reserveReelle;
+        donneesBenef.montantRecu = etat.recuReel;
+
+        const chemin = typeDemande === "retrait_parrainage"
+            ? `demandesRetraitParrainage/${benefUid}/${demandeId}`
+            : `contributionRequests/${benefUid}/${demandeId}`;
+
+        updates[`${chemin}/montantReserve`] = etat.reserveReelle;
+        updates[`${chemin}/montantRecu`] = etat.recuReel;
+        updates[`${chemin}/montantRestantBeneficiaire`] = etat.resteDisponible;
+    }
+
+    return { updates, beneficiairesRejumeles };
+}
+
+/* SYNCHRONISATION DIRECTE : RÉCUPÉRER ET BLOQUER MAINTENANT TOUS LES JUMELAGES EXPIRÉS NON BLOQUÉS */
+
+async function synchroniserEtBloquerJumelagesExpiresNonBloques() {
+
+    if (!currentUserUid || syncExpiresEnCours) return;
+
+    syncExpiresEnCours = true;
+
+    try {
+        const resultats = await Promise.all([
+            get(ref(db, "users")),
+            get(ref(db, "contributionRequests")),
+            get(ref(db, "jumelages")),
+            get(ref(db, "demandesRetraitParrainage"))
+        ]);
+
+        const users = resultats[0].val() || {};
+        const toutesDemandes = resultats[1].val() || {};
+        const tousMatches = resultats[2].val() || {};
+        const retraitsParrainage = resultats[3].val() || {};
+        const maintenant = Date.now();
+
+        for (const [uid, u] of Object.entries(users)) {
+            if (u?.numeroReception) cacheNumerosReception[uid] = u.numeroReception;
+        }
+
+        const { updates, beneficiairesRejumeles } = appliquerExpirationEtBlocageAutomatique({
+            users,
+            toutesDemandes,
+            tousMatches,
+            retraitsParrainage,
+            maintenant
+        });
+
+        if (Object.keys(updates).length > 0) {
+            await update(ref(db), updates);
+
+            beneficiairesRejumeles.forEach(info => {
+                afficherNotification(
+                    `Synchronisation 24 h : jumelage de ${formatCFA(info.montant)} expiré détecté, payeur bloqué et rejumelage relancé.`,
+                    "sync_expire_" + info.matchId
+                );
+            });
+
+            programmerMoteur();
+        }
+    } catch (error) {
+        console.error("Erreur synchronisation des jumelages expirés :", error);
+    } finally {
+        syncExpiresEnCours = false;
+    }
+
+}
+
+
+/* MOTEUR DE JUMELAGE AUTOMATIQUE */
+
+async function creerCommissionParrainage({ filleulUid, filleulNom, parrainUid, demandeId, montant, numeroCycle }) {
+
+    if (!parrainUid || parrainUid === filleulUid) return;
+
+    const taux = numeroCycle === 1 ? 10 : numeroCycle === 5 ? 7 : 0;
+    if (!taux) return;
+
+    const commissionRef = ref(db, `commissionsParrainage/${parrainUid}/${filleulUid}_${demandeId}`);
+
+    const existante = await get(commissionRef);
+    if (existante.exists()) return;
+
+    const montantCommission = Math.round(montant * taux / 100);
+
+    await set(commissionRef, {
+        id: filleulUid + "_" + demandeId,
+        filleulUid,
+        filleulNom: filleulNom || "Membre",
+        demandeId,
+        cycleNumero: numeroCycle,
+        taux,
+        montant,
+        montantCommission,
+        statut: "creditee",
+        dateCreation: Date.now()
+    });
+
+    await runTransaction(
+        ref(db, `users/${parrainUid}/soldeParrainageDisponible`),
+        actuel => Number(actuel || 0) + montantCommission
+    );
+}
+
+async function verifierEtDeclencherJumelagesGlobal() {
+
+    if (!currentUserUid) return;
+
+    if (moteurEnCours) {
+        moteurRelanceDemandee = true;
+        return;
+    }
+
+    moteurEnCours = true;
+    moteurRelanceDemandee = false;
+
+    let token = null;
+
+    try {
+
+        token = await prendreVerrou();
+
+        if (!token) return;
+
+        const resultats = await Promise.all([
+            get(ref(db, "users")),
+            get(ref(db, "contributionRequests")),
+            get(ref(db, "jumelages")),
+            get(ref(db, "demandesRetraitParrainage"))
+        ]);
+
+        const users = resultats[0].val() || {};
+        const toutesDemandes = resultats[1].val() || {};
+        const tousMatches = resultats[2].val() || {};
+        const retraitsParrainage = resultats[3].val() || {};
+
+        for (const [uid, u] of Object.entries(users)) {
+            if (u?.numeroReception) cacheNumerosReception[uid] = u.numeroReception;
+        }
+
+        const maintenant = Date.now();
+
+        const { updates: updatesExpiration, beneficiairesRejumeles } =
+            appliquerExpirationEtBlocageAutomatique({
+                users,
+                toutesDemandes,
+                tousMatches,
+                retraitsParrainage,
+                maintenant
+            });
+
+        if (beneficiairesRejumeles.length > 0) {
+            beneficiairesRejumeles.forEach(info => {
+                afficherNotification(
+                    `Délai de 24 h dépassé : l'algorithme a bloqué le contributeur, annulé le jumelage de ${formatCFA(info.montant)} et lancé le rejumelage automatique.`,
+                    "auto_expire_rejumel_" + info.matchId
+                );
             });
         }
 
-        // --- Vérification des investissements actifs ---
-        async function checkActiveInvestments(uid, productId) {
-            const invRef = ref(db, `investments/${uid}`);
-            const snap = await get(invRef);
-            if (!snap.exists()) return 0;
-            const invs = snap.val();
-            return Object.values(invs).filter(inv => 
-                inv.productId === productId && inv.status === "active"
-            ).length;
+        if (users[currentUserUid]?.statut === "bloque") {
+            if (Object.keys(updatesExpiration).length > 0) {
+                await update(ref(db), updatesExpiration);
+            }
+            return;
         }
 
-        // --- Gestion du modal ---
-        function openModal(productId) {
-            currentProduct = PRODUCT_CONFIG[productId];
-            if (!currentProduct) return;
+        const payeurs = [];
+        const beneficiaires = [];
 
-            document.getElementById("modalVipBadge").textContent = currentProduct.nom;
-            document.getElementById("modalAmount").textContent = formatCurrency(currentProduct.price);
-            document.getElementById("modalDaily").textContent = formatCurrency(currentProduct.dailyRevenue);
-            document.getElementById("modalCycle").textContent = `${currentProduct.cycleDuration} jours`;
-            document.getElementById("modalTotal").textContent = formatCurrency(currentProduct.totalRevenue);
+        for (const [uid, liste] of Object.entries(toutesDemandes)) {
+            const user = users[uid];
+            if (!user || user.statut === "bloque") continue;
 
-            document.getElementById("modal").classList.add("active");
+            for (const [id, req] of Object.entries(liste || {})) {
+                if (!req || estAnnule(req) || req.statut === "termine") continue;
+
+                const item = {
+                    ...req,
+                    uid,
+                    demandeId: id,
+                    nom: user.nom || user.fullName || user.name || "Membre",
+                    telephone: user.telephone || user.phone || "",
+                    numeroReception: user.numeroReception || ""
+                };
+
+                if (["en_attente_jumelage", "jumelage_partiel"].includes(req.statut)) {
+                    const budget = calculerBudgetReelPayeur(uid, id, req, tousMatches);
+                    if (budget > 0) {
+                        item.budget = budget;
+                        payeurs.push(item);
+                    }
+                }
+
+                const statutsBeneficiaires = [
+                    "en_attente_reception",
+                    "attente_beneficiaire",
+                    "paiement_partiel",
+                    "en_cours_paiement",
+                    "en_attente_reception_benefices"
+                ];
+
+                if (statutsBeneficiaires.includes(req.statut)) {
+                    if (!user.numeroReception) continue;
+
+                    const etat = calculerEtatReelBeneficiaire(uid, id, req, tousMatches);
+
+                    if (etat.gainTotal <= 0 || etat.recuReel + etat.reserveReelle > etat.gainTotal) {
+                        console.error("Demande bénéficiaire incohérente :", uid, id);
+                        continue;
+                    }
+
+                    if (etat.resteDisponible > 0) {
+                        item.gainCalcule = etat.gainTotal;
+                        item.montantRecu = etat.recuReel;
+                        item.montantReserve = etat.reserveReelle;
+                        item.resteDisponible = etat.resteDisponible;
+                        beneficiaires.push(item);
+                    }
+                }
+            }
         }
 
-        function closeModal() {
-            document.getElementById("modal").classList.remove("active");
-            currentProduct = null;
+        for (const [uid, liste] of Object.entries(retraitsParrainage)) {
+            const user = users[uid];
+            if (!user || user.statut === "bloque" || !user.numeroReception) continue;
+
+            for (const [id, r] of Object.entries(liste || {})) {
+                if (!r || estAnnule(r) || ["termine", "confirme"].includes(r.statut)) continue;
+                if (!["en_attente_jumelage", "jumelage_partiel", "en_attente_reception"].includes(r.statut)) continue;
+
+                const etat = calculerEtatReelBeneficiaire(uid, id, r, tousMatches);
+                if (etat.gainTotal <= 0 || etat.resteDisponible <= 0) continue;
+
+                beneficiaires.push({
+                    ...r,
+                    uid,
+                    demandeId: id,
+                    nom: user.nom || user.fullName || "Membre",
+                    telephone: user.telephone || user.phone || "",
+                    numeroReception: user.numeroReception,
+                    typeDemande: "retrait_parrainage",
+                    gainCalcule: etat.gainTotal,
+                    montantRecu: etat.recuReel,
+                    montantReserve: etat.reserveReelle,
+                    resteDisponible: etat.resteDisponible
+                });
+            }
         }
 
-        async function investProduct(productId) {
-            if (!currentUser) {
-                showNotification("Veuillez vous connecter", "error");
-                setTimeout(() => location.href = "login.html", 1500);
-                return;
+        payeurs.sort((a, b) => nombre(a.dateCreation) - nombre(b.dateCreation));
+        beneficiaires.sort((a, b) =>
+            nombre(a.dateCycleTermine || a.dateCreation) -
+            nombre(b.dateCycleTermine || b.dateCreation)
+        );
+
+        const updates = { ...updatesExpiration };
+        const limite = maintenant + 24 * 60 * 60 * 1000;
+        const commissionsAFaire = [];
+
+        for (const payeur of payeurs) {
+            let budget = nombre(payeur.budget);
+            if (budget <= 0) continue;
+
+            const montantInitial = nombre(payeur.montantInitial || payeur.montant);
+            let montantAffecte = Math.max(0, montantInitial - budget);
+            let nombreNouveaux = 0;
+
+            const groupeId =
+                payeur.groupeJumelageId ||
+                push(ref(db, "jumelageGroupes")).key;
+
+            for (const benef of beneficiaires) {
+                if (budget <= 0) break;
+                if (payeur.uid === benef.uid) continue;
+
+                const disponible = nombre(benef.resteDisponible);
+                if (disponible <= 0) continue;
+
+                // Plafonnement strict : jamais plus que le budget restant du payeur
+                // et jamais plus que le reste exact à recevoir du bénéficiaire.
+                const montantPaiement = Math.min(budget, disponible);
+                if (montantPaiement <= 0) continue;
+
+                const nouvelleReserve = nombre(benef.montantReserve) + montantPaiement;
+                const totalEngageBenef = nombre(benef.montantRecu) + nouvelleReserve;
+
+                // Sécurité anti-dépassement : le bénéficiaire ne peut jamais dépasser gainCalcule
+                if (totalEngageBenef > benef.gainCalcule) {
+                    continue;
+                }
+
+                const matchId = push(ref(db, "jumelages")).key;
+
+                const match = {
+                    id: matchId,
+                    groupeId,
+                    montant: montantPaiement,
+                    montantPaiement,
+                    gainTotalBeneficiaire: benef.gainCalcule,
+                    payeurUid: payeur.uid,
+                    payeurNom: payeur.nom,
+                    payeurTelephone: payeur.telephone,
+                    beneficiaireUid: benef.uid,
+                    beneficiaireNom: benef.nom,
+                    beneficiaireTelephone: benef.telephone,
+                    beneficiaireNumeroReception: benef.numeroReception || "",
+                    demandePayeurId: payeur.demandeId,
+                    demandeBenefId: benef.demandeId,
+                    typeDemande: benef.typeDemande || "contribution",
+                    statut: "en_cours_paiement",
+                    dateJumelage: maintenant,
+                    limitePaiement: limite,
+                    nbDeclarations: 0,
+                    nbRefus: 0
+                };
+
+                updates[`jumelages/${payeur.uid}/${matchId}`] = { ...match, role: "payeur" };
+                updates[`jumelages/${benef.uid}/${matchId}`] = { ...match, role: "receveur" };
+
+                const nouveauReste = Math.max(0, benef.gainCalcule - nombre(benef.montantRecu) - nouvelleReserve);
+
+                updates[`${cheminBeneficiaire(benef)}/montantReserve`] = nouvelleReserve;
+                updates[`${cheminBeneficiaire(benef)}/montantRestantBeneficiaire`] = nouveauReste;
+                updates[`${cheminBeneficiaire(benef)}/gainPrevu`] = benef.gainCalcule;
+
+                if (benef.statut !== "en_attente_reception_benefices") {
+                    updates[`${cheminBeneficiaire(benef)}/statut`] = "en_attente_reception";
+                }
+
+                budget = Math.max(0, budget - montantPaiement);
+                montantAffecte = Math.min(montantInitial, montantAffecte + montantPaiement);
+                nombreNouveaux++;
+
+                benef.montantReserve = nouvelleReserve;
+                benef.resteDisponible = nouveauReste;
             }
 
-            const product = PRODUCT_CONFIG[productId];
-            if (currentSolde < product.price) {
-                showNotification("Solde insuffisant", "error");
-                return;
+            if (nombreNouveaux > 0) {
+                commissionsAFaire.push({
+                    payeur,
+                    montantInitial,
+                    nombreCycles: Object.keys(toutesDemandes[payeur.uid] || {}).length
+                });
+
+                updates[`contributionRequests/${payeur.uid}/${payeur.demandeId}/montantInitial`] = montantInitial;
+                updates[`contributionRequests/${payeur.uid}/${payeur.demandeId}/montantRestant`] = budget;
+                updates[`contributionRequests/${payeur.uid}/${payeur.demandeId}/montantAffecte`] = montantAffecte;
+                updates[`contributionRequests/${payeur.uid}/${payeur.demandeId}/groupeJumelageId`] = groupeId;
+                updates[`contributionRequests/${payeur.uid}/${payeur.demandeId}/nombreBeneficiaires`] =
+                    nombre(payeur.nombreBeneficiaires) + nombreNouveaux;
+                updates[`contributionRequests/${payeur.uid}/${payeur.demandeId}/statut`] =
+                    budget <= 0 ? "en_attente_confirmation" : "jumelage_partiel";
             }
-            
-            openModal(productId);
         }
 
-        async function confirmInvestment() {
-            if (!currentUser || !currentProduct) return;
-            const btn = document.getElementById("confirmBtn");
-            btn.disabled = true;
-            
+        if (Object.keys(updates).length > 0) {
+            await update(ref(db), updates);
+
+            await Promise.allSettled(
+                commissionsAFaire.map(c =>
+                    creerCommissionParrainage({
+                        filleulUid: c.payeur.uid,
+                        filleulNom: c.payeur.nom,
+                        parrainUid: users[c.payeur.uid]?.parrainUid,
+                        demandeId: c.payeur.demandeId,
+                        montant: c.montantInitial,
+                        numeroCycle: c.nombreCycles
+                    })
+                )
+            );
+        }
+
+    } catch (error) {
+
+        console.error("Erreur moteur :", error);
+
+    } finally {
+
+        if (token) {
             try {
-                const active = await checkActiveInvestments(currentUser.uid, currentProduct.productId);
-                if (active >= currentProduct.limit) {
-                    showNotification("Limite atteinte", "error");
-                    closeModal();
+                await libererVerrou(token);
+            } catch (error) {
+                console.error("Erreur de libération du verrou :", error);
+            }
+        }
+
+        moteurEnCours = false;
+
+        if (moteurRelanceDemandee) {
+            moteurRelanceDemandee = false;
+            programmerMoteur();
+        }
+
+    }
+
+}
+
+
+/* PROGRAMMATION RAPIDE DU MOTEUR */
+
+function programmerMoteur() {
+
+    if (!currentUserUid) return;
+
+    if (moteurDebounce) clearTimeout(moteurDebounce);
+
+    moteurDebounce = setTimeout(() => {
+        verifierEtDeclencherJumelagesGlobal();
+    }, 180);
+
+}
+
+
+/* UPLOAD & TÉLÉCHARGEMENT DE PREUVES */
+
+function validerFichierPreuve(fichier) {
+    if (!fichier) return null;
+    const formatsAutorises = ["image/jpeg", "image/png", "image/webp"];
+    if (!formatsAutorises.includes(fichier.type)) {
+        throw new Error("Formats autorisés : JPG, PNG et WEBP.");
+    }
+    if (fichier.size > 5 * 1024 * 1024) {
+        throw new Error("La preuve ne doit pas dépasser 5 Mo.");
+    }
+    return fichier;
+}
+
+async function uploaderPreuveCloudinary(fichier) {
+    const formData = new FormData();
+    formData.append("file", fichier);
+    formData.append("upload_preset", UPLOAD_PRESET);
+
+    const response = await fetch(CLOUDINARY_URL, {
+        method: "POST",
+        body: formData
+    });
+
+    const resultat = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            resultat.error?.message || "Échec de l'envoi de la preuve."
+        );
+    }
+
+    return {
+        preuveUrl: resultat.secure_url,
+        preuvePath: resultat.public_id,
+        preuveNom: fichier.name
+    };
+}
+
+async function telechargerPreuve(url, nomFichier = "preuve-paiement.jpg") {
+    try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Réponse réseau invalide");
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = nomFichier;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+    } catch (_) {
+        window.open(url, "_blank", "noopener,noreferrer");
+    }
+}
+
+window.envoyerPreuveJumelage = async function(matchId) {
+
+    if (!currentUserUid) return;
+
+    if (compteBloque) {
+        alert("Votre compte est bloqué. Contactez l'administration.");
+        return;
+    }
+
+    const match = matchesUtilisateur[matchId];
+    if (!match || match.role !== "payeur") return;
+
+    const fichier = preuvesEnAttenteParMatch[matchId];
+    if (!fichier) {
+        alert("Veuillez d'abord sélectionner une image de preuve.");
+        return;
+    }
+
+    try {
+        validerFichierPreuve(fichier);
+        const upload = await uploaderPreuveCloudinary(fichier);
+        const maintenant = Date.now();
+
+        const donneesPreuve = {
+            preuveUrl: upload.preuveUrl,
+            preuvePath: upload.preuvePath,
+            preuveNom: upload.preuveNom,
+            preuveDate: maintenant
+        };
+
+        await update(ref(db), {
+            [`jumelages/${currentUserUid}/${matchId}/preuveUrl`]: donneesPreuve.preuveUrl,
+            [`jumelages/${currentUserUid}/${matchId}/preuvePath`]: donneesPreuve.preuvePath,
+            [`jumelages/${currentUserUid}/${matchId}/preuveNom`]: donneesPreuve.preuveNom,
+            [`jumelages/${currentUserUid}/${matchId}/preuveDate`]: donneesPreuve.preuveDate,
+            [`jumelages/${match.beneficiaireUid}/${matchId}/preuveUrl`]: donneesPreuve.preuveUrl,
+            [`jumelages/${match.beneficiaireUid}/${matchId}/preuvePath`]: donneesPreuve.preuvePath,
+            [`jumelages/${match.beneficiaireUid}/${matchId}/preuveNom`]: donneesPreuve.preuveNom,
+            [`jumelages/${match.beneficiaireUid}/${matchId}/preuveDate`]: donneesPreuve.preuveDate
+        });
+
+        const convId = [currentUserUid, match.beneficiaireUid].sort().join("_");
+        const msgRef = push(ref(db, "messagesPrives/" + convId));
+        await set(msgRef, {
+            texte: "Preuve de paiement envoyée.",
+            expediteur: currentUserUid,
+            date: maintenant,
+            imageUrl: donneesPreuve.preuveUrl,
+            imagePath: donneesPreuve.preuvePath,
+            imageName: donneesPreuve.preuveNom,
+            type: "image",
+            luPar: {
+                [currentUserUid]: true
+            }
+        });
+
+        delete preuvesEnAttenteParMatch[matchId];
+
+        afficherNotification(
+            "Preuve de paiement envoyée sur le jumelage.",
+            "preuve_" + matchId + "_" + maintenant
+        );
+
+        alert("La preuve de paiement a bien été envoyée.");
+
+    } catch (error) {
+        console.error("Erreur envoi preuve jumelage :", error);
+        alert("Impossible d'envoyer la preuve : " + error.message);
+    }
+
+};
+
+
+/* LE PAYEUR DÉCLARE SON DÉPÔT (MAX 2 FOIS PAR JUMELAGE) */
+
+window.declarerDepot = async function(matchId) {
+
+    if (!currentUserUid) return;
+
+    if (compteBloque) {
+        alert("Votre compte est bloqué. Contactez l'administration.");
+        return;
+    }
+
+    const matchLocal = matchesUtilisateur[matchId];
+    if (matchLocal && nombre(matchLocal.nbDeclarations) >= MAX_DEPOTS_PAR_JUMELAGE) {
+        alert(`Vous avez déjà déclaré ${MAX_DEPOTS_PAR_JUMELAGE} dépôts pour ce jumelage. Vous ne pouvez plus en déclarer.`);
+        return;
+    }
+
+    const confirmation = confirm(
+        "Avez-vous réellement envoyé l'argent au bénéficiaire ?"
+    );
+
+    if (!confirmation) return;
+
+    const matchRef = ref(
+        db,
+        `jumelages/${currentUserUid}/${matchId}`
+    );
+
+    try {
+
+        const fichierPreuve = preuvesEnAttenteParMatch[matchId];
+        let donneesPreuve = null;
+
+        if (fichierPreuve) {
+            validerFichierPreuve(fichierPreuve);
+            const upload = await uploaderPreuveCloudinary(fichierPreuve);
+            donneesPreuve = {
+                preuveUrl: upload.preuveUrl,
+                preuvePath: upload.preuvePath,
+                preuveNom: upload.preuveNom,
+                preuveDate: Date.now()
+            };
+        }
+
+        const maintenant = Date.now();
+
+        const resultat = await runTransaction(
+            matchRef,
+
+            actuel => {
+
+                if (
+                    !actuel ||
+                    actuel.role !== "payeur" ||
+                    actuel.statut !== "en_cours_paiement"
+                ) {
                     return;
                 }
 
-                const newBalance = currentSolde - currentProduct.price;
-                const now = new Date();
-                const updates = {};
-                updates[`users/${currentUser.uid}/balance`] = newBalance;
+                const nbDeclarations = nombre(actuel.nbDeclarations);
 
-                const invRef = push(ref(db, `investments/${currentUser.uid}`));
-                updates[`investments/${currentUser.uid}/${invRef.key}`] = {
-                    productId: currentProduct.productId,
-                    productName: currentProduct.nom,
-                    amount: currentProduct.price,
-                    dailyRevenue: currentProduct.dailyRevenue,
-                    totalRevenue: currentProduct.totalRevenue,
-                    remainingDays: currentProduct.cycleDuration,
-                    startDate: now.toISOString(),
-                    status: "active",
-                    totalCollected: 0,
-                    lastCollection: now.toISOString(),
-                    timestamp: serverTimestamp()
+                if (nbDeclarations >= MAX_DEPOTS_PAR_JUMELAGE) {
+                    return;
+                }
+
+                return {
+                    ...actuel,
+                    statut:"paiement_declare",
+                    dateDeclarationPaiement:maintenant,
+                    nbDeclarations: nbDeclarations + 1,
+                    ...(donneesPreuve || {})
                 };
 
-                await update(ref(db), updates);
-                showNotification("Investissement activé avec succès");
-                closeModal();
-                updateInvestmentLimits(currentUser.uid);
-                setTimeout(() => location.href = "machine.html", 2000);
-            } catch (e) {
-                console.error(e);
-                showNotification("Erreur serveur", "error");
-            } finally {
-                btn.disabled = false;
-            }
+            },
+
+            { applyLocally:false }
+        );
+
+
+        if (!resultat.committed) {
+            alert("Ce dépôt a déjà été déclaré, le nombre maximum de dépôts est atteint, ou le jumelage n'est plus actif.");
+            return;
         }
 
-        async function updateInvestmentLimits(uid) {
-            for (const id in PRODUCT_CONFIG) {
-                const product = PRODUCT_CONFIG[id];
-                const active = await checkActiveInvestments(uid, product.productId);
-                const btn = document.getElementById(`btn${id}`);
-                if (!btn) continue;
-                if (active >= product.limit) {
-                    btn.disabled = true;
-                    btn.textContent = 'Limite atteinte';
-                } else {
-                    btn.disabled = false;
-                    btn.textContent = 'Acheter';
+
+        const match = resultat.snapshot.val();
+
+        const updateBenef = {
+            statut:"paiement_declare",
+            dateDeclarationPaiement:maintenant,
+            nbDeclarations: nombre(match.nbDeclarations),
+            ...(donneesPreuve || {})
+        };
+
+        await update(
+            ref(db, `jumelages/${match.beneficiaireUid}/${matchId}`),
+            updateBenef
+        );
+
+        if (donneesPreuve) {
+            const convId = [currentUserUid, match.beneficiaireUid].sort().join("_");
+            const msgRef = push(ref(db, "messagesPrives/" + convId));
+            await set(msgRef, {
+                texte: "Preuve de dépôt jointe à la déclaration de paiement.",
+                expediteur: currentUserUid,
+                date: maintenant,
+                imageUrl: donneesPreuve.preuveUrl,
+                imagePath: donneesPreuve.preuvePath,
+                imageName: donneesPreuve.preuveNom,
+                type: "image",
+                luPar: {
+                    [currentUserUid]: true
                 }
-            }
+            });
+            delete preuvesEnAttenteParMatch[matchId];
         }
 
-        function renderProducts() {
-            const container = document.getElementById("productsContainer");
-            container.innerHTML = "";
-            
-            for (const id in PRODUCT_CONFIG) {
-                const product = PRODUCT_CONFIG[id];
-                const card = document.createElement("div");
-                card.className = "product-card";
-                card.innerHTML = `
-                    <div class="product-image" style="background: ${product.gradient}; background-size: cover; background-position: center;">
-                        <img src="${product.image}" style="width: 100%; height: 100%; object-fit: cover; opacity: 0.7;" onerror="this.style.display='none'">
-                    </div>
-                    <h3 class="product-name">${product.nom}</h3>
-                    <div class="product-info">
-                        <div class="info-row"><span class="label">Coût:</span><span class="value">${formatCurrency(product.price)}</span></div>
-                        <div class="info-row"><span class="label">Bénéfice :</span><span class="value green">${formatCurrency(product.dailyRevenue)}</span></div>
-                        <div class="info-row"><span class="label">Cycle:</span><span class="value">${product.cycleDuration} jours</span></div>
-                        <div class="info-row total"><span class="label">Total:</span><span class="value">${formatCurrency(product.totalRevenue)}</span></div>
-                    </div>
-                    <button class="btn-buy" id="btn${id}">Acheter</button>
-                `;
-                container.appendChild(card);
-            }
-            
-            // Ajouter les événements après que tous les boutons soient créés
-            for (const id in PRODUCT_CONFIG) {
-                const btn = document.getElementById(`btn${id}`);
-                if (btn) {
-                    btn.addEventListener('click', function() {
-                        investProduct(parseInt(id));
-                    });
+        const restants = MAX_DEPOTS_PAR_JUMELAGE - nombre(match.nbDeclarations);
+
+        afficherNotification(
+            "Votre déclaration de dépôt a été enregistrée.",
+            "depot_" + matchId + "_" + match.nbDeclarations
+        );
+
+        alert(
+            "Votre dépôt a été déclaré. Le bénéficiaire doit maintenant confirmer la réception." +
+            (restants > 0 ? ` (Il vous reste ${restants} déclaration(s) possible(s) pour ce jumelage.)` : "")
+        );
+
+    } catch (error) {
+
+        console.error("Erreur déclaration dépôt :", error);
+        alert("Impossible de déclarer le dépôt : " + error.message);
+
+    }
+
+};
+
+
+/* LE BÉNÉFICIAIRE CONFIRME LA RÉCEPTION */
+
+window.confirmerBienRecu = async function(matchId) {
+
+    if (!currentUserUid) return;
+
+    if (compteBloque) {
+        alert("Votre compte est bloqué. Contactez l'administration.");
+        return;
+    }
+
+    if (!confirm("Confirmez-vous avoir réellement reçu ce paiement ?")) {
+        return;
+    }
+
+    const matchRef = ref(
+        db,
+        `jumelages/${currentUserUid}/${matchId}`
+    );
+
+    try {
+
+        const claim = await runTransaction(
+            matchRef,
+
+            actuel => {
+
+                if (
+                    !actuel ||
+                    actuel.role !== "receveur" ||
+                    !["en_cours_paiement", "paiement_declare"].includes(actuel.statut)
+                ) {
+                    return;
                 }
-            }
+
+                return {
+                    ...actuel,
+                    statut:"confirmation_en_cours"
+                };
+
+            },
+
+            { applyLocally:false }
+        );
+
+
+        if (!claim.committed) {
+            alert("Ce paiement est déjà confirmé ou en cours de confirmation.");
+            return;
         }
 
-        // Événements du modal
-        document.getElementById("btnCancel").addEventListener('click', closeModal);
-        document.getElementById("confirmBtn").addEventListener('click', confirmInvestment);
 
-        // Initialisation
-        renderProducts();
+        const match = claim.snapshot.val();
 
-        onAuthStateChanged(auth, user => {
-            if (user) {
-                currentUser = user;
-                setupBalanceListener(user.uid);
-                updateInvestmentLimits(user.uid);
+        const montant = nombre(
+            match.montantPaiement || match.montant
+        );
+
+        if (montant <= 0) {
+            throw new Error("Montant invalide.");
+        }
+
+
+        const estRetrait = match.typeDemande === "retrait_parrainage";
+
+        const benefRef = ref(
+            db,
+            estRetrait
+                ? `demandesRetraitParrainage/${currentUserUid}/${match.demandeBenefId}`
+                : `contributionRequests/${currentUserUid}/${match.demandeBenefId}`
+        );
+
+
+        const benefTransaction = await runTransaction(
+            benefRef,
+
+            actuel => {
+
+                if (!actuel) return;
+
+                const gain = calculerGain(actuel);
+                const recu = nombre(actuel.montantRecu);
+                const reserve = nombre(actuel.montantReserve);
+
+                if (
+                    gain <= 0 ||
+                    recu + montant > gain
+                ) {
+                    return;
+                }
+
+                const nouveauRecu = recu + montant;
+                const nouvelleReserve = Math.max(0, reserve - montant);
+
+                return {
+
+                    ...actuel,
+
+                    gainPrevu: gain,
+                    montantRecu: nouveauRecu,
+                    montantReserve: nouvelleReserve,
+
+                    montantRestantBeneficiaire: Math.max(
+                        0,
+                        gain - nouveauRecu - nouvelleReserve
+                    ),
+
+                    derniereReception: Date.now()
+
+                };
+
+            },
+
+            { applyLocally:false }
+        );
+
+
+        if (!benefTransaction.committed) {
+            throw new Error(
+                "Montant non confirmé : vérifiez le gain prévu et le total déjà reçu."
+            );
+        }
+
+
+        const benef = benefTransaction.snapshot.val();
+
+        const gainTotal = calculerGain(benef);
+        const totalRecu = nombre(benef.montantRecu);
+        const restant = Math.max(0, gainTotal - totalRecu);
+
+        const maintenant = Date.now();
+        const updates = {};
+
+        const cycleDejaTermine =
+            benef.statut === "en_attente_reception_benefices";
+
+
+        if (estRetrait) {
+
+            await runTransaction(
+                ref(db, `users/${currentUserUid}/soldeParrainageReserve`),
+                actuel => Math.max(0, nombre(actuel) - montant)
+            );
+
+            updates[
+                `demandesRetraitParrainage/${currentUserUid}/${match.demandeBenefId}/statut`
+            ] = restant <= 0 ? "termine" : "en_attente_reception";
+
+            if (restant <= 0) {
+                updates[
+                    `demandesRetraitParrainage/${currentUserUid}/${match.demandeBenefId}/dateReceptionComplete`
+                ] = maintenant;
+            }
+
+        } else if (restant <= 0) {
+
+            if (cycleDejaTermine) {
+
+                updates[
+                    `contributionRequests/${currentUserUid}/${match.demandeBenefId}/statut`
+                ] = "termine";
+
+                updates[
+                    `contributionRequests/${currentUserUid}/${match.demandeBenefId}/montantRestantBeneficiaire`
+                ] = 0;
+
+                updates[
+                    `contributionRequests/${currentUserUid}/${match.demandeBenefId}/dateReceptionComplete`
+                ] = maintenant;
+
             } else {
-                currentUser = null;
-                currentSolde = 0;
+
+                const jours = dureeCycle(benef);
+
+                if (!jours) {
+                    throw new Error("Durée du cycle du bénéficiaire manquante.");
+                }
+
+                updates[
+                    `contributionRequests/${currentUserUid}/${match.demandeBenefId}/statut`
+                ] = "en_cours";
+
+                updates[
+                    `contributionRequests/${currentUserUid}/${match.demandeBenefId}/dateDebutCycle`
+                ] = maintenant;
+
+                updates[
+                    `contributionRequests/${currentUserUid}/${match.demandeBenefId}/dateFinCycle`
+                ] = maintenant + jours * 24 * 60 * 60 * 1000;
+
             }
+
+        } else {
+
+            updates[
+                `contributionRequests/${currentUserUid}/${match.demandeBenefId}/statut`
+            ] = cycleDejaTermine
+                ? "en_attente_reception_benefices"
+                : "en_attente_reception";
+
+        }
+
+
+        updates[
+            `jumelages/${currentUserUid}/${matchId}/statut`
+        ] = "confirme";
+
+        updates[
+            `jumelages/${match.payeurUid}/${matchId}/statut`
+        ] = "confirme";
+
+        updates[
+            `jumelages/${currentUserUid}/${matchId}/dateConfirmation`
+        ] = maintenant;
+
+        updates[
+            `jumelages/${match.payeurUid}/${matchId}/dateConfirmation`
+        ] = maintenant;
+
+
+        const payeurReqRef = ref(
+            db,
+            `contributionRequests/${match.payeurUid}/${match.demandePayeurId}`
+        );
+
+        const [payeurSnap, matchesSnap] = await Promise.all([
+            get(payeurReqRef),
+            get(ref(db, `jumelages/${match.payeurUid}`))
+        ]);
+
+        if (!payeurSnap.exists()) {
+            throw new Error("Demande du contributeur introuvable.");
+        }
+
+        const payeur = payeurSnap.val();
+        const matchesPayeur = Object.values(matchesSnap.val() || {});
+
+        const demandesPayeur = matchesPayeur.filter(m =>
+            m.role === "payeur" &&
+            m.demandePayeurId === match.demandePayeurId &&
+            !["expire", "annule"].includes(String(m.statut || "").toLowerCase())
+        );
+
+        const autresNonConfirmes = demandesPayeur.filter(m =>
+            m.id !== matchId &&
+            m.statut !== "confirme"
+        );
+
+        const budgetRestant = nombre(payeur.montantRestant);
+
+
+        if (
+            budgetRestant <= 0 &&
+            autresNonConfirmes.length === 0
+        ) {
+
+            const joursPayeur = dureeCycle(payeur);
+
+            if (!joursPayeur) {
+                throw new Error("Durée du cycle du contributeur manquante.");
+            }
+
+            updates[
+                `contributionRequests/${match.payeurUid}/${match.demandePayeurId}/statut`
+            ] = "en_cours";
+
+            updates[
+                `contributionRequests/${match.payeurUid}/${match.demandePayeurId}/dateDebutCycle`
+            ] = maintenant;
+
+            updates[
+                `contributionRequests/${match.payeurUid}/${match.demandePayeurId}/dateFinCycle`
+            ] = maintenant + joursPayeur * 24 * 60 * 60 * 1000;
+
+        }
+
+
+        await update(ref(db), updates);
+
+        afficherNotification(
+            "Un paiement a été confirmé.",
+            "reception_" + matchId
+        );
+
+
+        if (restant <= 0 && cycleDejaTermine) {
+
+            alert(
+                "Félicitations ! Vous avez reçu tous vos bénéfices. Votre contribution est terminée."
+            );
+
+        } else if (restant <= 0) {
+
+            alert(
+                "Votre gain a été entièrement reçu. Votre cycle commence."
+            );
+
+        } else {
+
+            alert(
+                `Paiement confirmé. Il vous reste ${formatF(restant)} à recevoir.`
+            );
+
+        }
+
+        programmerMoteur();
+
+    } catch (error) {
+
+        console.error("Erreur confirmation :", error);
+
+        alert(
+            "Une erreur est survenue. Vérifiez votre historique avant toute nouvelle action. " +
+            error.message
+        );
+
+    }
+
+};
+
+
+/* LE BÉNÉFICIAIRE SIGNALE UN PAIEMENT NON REÇU (MAX 2 FOIS ; LA 2E FOIS BLOQUE LE CONTRIBUTEUR) */
+
+async function bloquerContributeurApresRefus(match, maintenant) {
+
+    const payeurUid = match.payeurUid;
+    if (!payeurUid) return;
+
+    await update(ref(db), {
+        [`users/${payeurUid}/statut`]: "bloque",
+        [`users/${payeurUid}/motifBlocage`]: MOTIF_BLOCAGE_REFUS,
+        [`users/${payeurUid}/dateBlocageAuto`]: maintenant,
+        [`system/comptesBloques/${payeurUid}`]: {
+            dateBlocage: maintenant,
+            motif: MOTIF_BLOCAGE_REFUS,
+            bloquePar: "refus_reception_x2"
+        },
+        [`system/historiqueBlocages/${payeurUid}/${maintenant}`]: {
+            dateBlocage: maintenant,
+            motif: MOTIF_BLOCAGE_REFUS,
+            nom: match.payeurNom || "Membre",
+            bloquePar: "refus_reception_x2"
+        }
+    });
+
+}
+
+window.refuserReception = async function(matchId) {
+
+    if (!currentUserUid) return;
+
+    if (compteBloque) {
+        alert("Votre compte est bloqué. Contactez l'administration.");
+        return;
+    }
+
+    const matchLocal = matchesUtilisateur[matchId];
+    if (matchLocal && nombre(matchLocal.nbRefus) >= MAX_REFUS_PAR_JUMELAGE) {
+        alert("Vous avez déjà signalé le maximum de refus pour ce jumelage.");
+        return;
+    }
+
+    const motif = prompt(
+        "Pourquoi n'avez-vous pas reçu le paiement ? (facultatif)",
+        ""
+    );
+
+    if (motif === null) return;
+
+    if (!confirm("Confirmer que vous n'avez pas reçu ce paiement ? Le payeur devra vérifier et redéclarer son dépôt. Au 2e refus, son compte sera bloqué.")) {
+        return;
+    }
+
+    const maintenant = Date.now();
+    const motifFinal = motif.trim() || "Paiement non reçu";
+    const nouvelleLimite = maintenant + 24 * 60 * 60 * 1000;
+
+    try {
+
+        const matchRef = ref(db, `jumelages/${currentUserUid}/${matchId}`);
+
+        const resultat = await runTransaction(
+            matchRef,
+
+            actuel => {
+
+                if (
+                    !actuel ||
+                    actuel.role !== "receveur" ||
+                    actuel.statut !== "paiement_declare"
+                ) {
+                    return;
+                }
+
+                const nbRefus = nombre(actuel.nbRefus) + 1;
+                const blocage = nbRefus >= MAX_REFUS_PAR_JUMELAGE;
+
+                return {
+                    ...actuel,
+                    statut: "en_cours_paiement",
+                    motifRefus: motifFinal,
+                    dateRefus: maintenant,
+                    nbRefus,
+                    refusBloquant: blocage,
+                    // Au blocage, la limite est déjà dépassée : le moteur annule le jumelage
+                    // et relance le rejumelage automatiquement.
+                    limitePaiement: blocage ? maintenant - 1000 : nouvelleLimite
+                };
+
+            },
+
+            { applyLocally:false }
+        );
+
+        if (!resultat.committed) {
+            alert("Ce paiement ne peut plus être refusé (il a déjà été traité, n'a pas été déclaré, ou le nombre maximum de refus est atteint).");
+            return;
+        }
+
+        const match = resultat.snapshot.val();
+        const blocage = match.refusBloquant === true;
+
+        await update(ref(db), {
+            [`jumelages/${match.payeurUid}/${matchId}/statut`]: "en_cours_paiement",
+            [`jumelages/${match.payeurUid}/${matchId}/nbRefus`]: nombre(match.nbRefus),
+            [`jumelages/${match.payeurUid}/${matchId}/limitePaiement`]: match.limitePaiement
         });
-    </script>
+
+        if (blocage) {
+
+            await bloquerContributeurApresRefus(match, maintenant);
+
+            afficherNotification(
+                "Deuxième refus enregistré : le compte du contributeur a été bloqué et le jumelage annulé.",
+                "refus_bloquant_" + matchId
+            );
+
+            alert("Deuxième refus enregistré. Le contributeur a été bloqué et le jumelage est annulé. Le montant sera remis en jumelage automatiquement.");
+
+            synchroniserEtBloquerJumelagesExpiresNonBloques();
+            programmerMoteur();
+
+        } else {
+
+            afficherNotification(
+                "Vous avez signalé un paiement non reçu. Le payeur a été prévenu.",
+                "refus_" + matchId + "_" + match.nbRefus
+            );
+
+            const restants = MAX_REFUS_PAR_JUMELAGE - nombre(match.nbRefus);
+
+            alert(
+                `Le payeur a été informé qu'il n'a pas été reçu. Il devra vérifier son transfert et redéclarer son dépôt. ` +
+                `Attention : ${restants} refus restant avant blocage du compte du contributeur.`
+            );
+
+        }
+
+    } catch (error) {
+
+        console.error("Erreur refus de réception :", error);
+        alert("Impossible d'enregistrer le refus : " + error.message);
+
+    }
+
+};
+
+
+/* MESSAGERIE PRIVÉE AVEC LECTURE AUTOMATIQUE */
+
+window.ouvrirChat = function(uid, nom) {
+
+    if (!currentUserUid || !uid) return;
+
+    if (uid === currentUserUid) {
+        alert("Vous ne pouvez pas discuter avec vous-même.");
+        return;
+    }
+
+    conversationActive = [
+        currentUserUid,
+        uid
+    ].sort().join("_");
+
+    $("chatContact").textContent = "Discussion avec " + nom;
+    $("chatModal").style.display = "block";
+
+    if (ecouteChat) {
+        ecouteChat();
+        ecouteChat = null;
+    }
+
+    ecouteChat = onValue(
+        ref(db, "messagesPrives/" + conversationActive),
+
+        async snapshot => {
+
+            const zone = $("chatMessages");
+            zone.innerHTML = "";
+
+            const messages = snapshot.val() || {};
+            const misesAJour = {};
+            const frag = document.createDocumentFragment();
+
+            Object.entries(messages)
+            .sort((a,b) =>
+                Number(a[1].date || 0) - Number(b[1].date || 0)
+            )
+            .forEach(([id, m]) => {
+
+                if (
+                    m.expediteur !== currentUserUid &&
+                    m.luPar?.[currentUserUid] !== true
+                ) {
+
+                    misesAJour[
+                        `messagesPrives/${conversationActive}/${id}/luPar/${currentUserUid}`
+                    ] = true;
+
+        });
+
+        input.value = "";
+        photoInput.value = "";
+        selection.textContent = "";
+
+    } catch(error) {
+
+        console.error("Erreur d'envoi :", error);
+
+        alert("Impossible d'envoyer le message : " + error.message);
+
+    } finally {
+
+        bouton.disabled = false;
+
+    }
+
+};
+
+
+$("chatInput").addEventListener("keydown", event => {
+
+    if (event.key === "Enter") {
+        event.preventDefault();
+        envoyerChat();
+    }
+
+});
+
+
+/* AFFICHAGE RAPIDE ET PAR LOTS DES JUMELAGES */
+
+function barreProgression(match, role) {
+
+    if (match.typeDemande === "retrait_parrainage") return "";
+
+    const demande = role === "payeur"
+                    <input
+                        type="file"
+                        id="proofInput_${echapper(match.id)}"
+                        data-proof-file="${echapper(match.id)}"
+                        accept="image/jpeg,image/png,image/webp"
+                        hidden
+                        ${compteBloque ? "disabled" : ""}
+                    >
+                    ${
+                        fichierSelectionne
+                        ? `<div class="proof-filename"><i class="fa-solid fa-file-image"></i> ${echapper(fichierSelectionne.name)}</div>`
+                        : ""
+                    }
+                    ${
+                        (fichierSelectionne || preuveExistante)
+                        ? `
+                            <div class="proof-actions">
+                                ${
+                                    fichierSelectionne
+                                    ? `
+                                        <button
+                                            type="button"
+                                            class="btn-proof-action"
+                                            data-upload-proof="${echapper(match.id)}"
+                                            ${compteBloque ? "disabled" : ""}
+                                        >
+                                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                                            Envoyer la preuve
+                                        </button>
+                                    `
+                                    : ""
+                                }
+                                ${
+                                    preuveExistante
+                                    ? `
+                                        <button
+                                            type="button"
+                                            class="btn-proof-action"
+                                            data-download-proof="${echapper(preuveExistante)}"
+                                            data-download-name="${nomFichier}"
+                                        >
+                                            <i class="fa-solid fa-download"></i>
+                                            Télécharger
+                                        </button>
+                                    `
+                                    : ""
+                                }
+                            </div>
+                        `
+                        : ""
+                    }
+                `
+                : ""
+            }
+
+            ${
+                preuveExistante
+                ? `
+                    <a href="${echapper(preuveExistante)}" target="_blank" rel="noopener noreferrer">
+                        <img src="${echapper(preuveExistante)}" alt="Preuve de paiement" class="proof-preview" loading="lazy">
+                    </a>
+                    ${
+                        !peutEnvoyer
+                        ? `
+                            <div class="proof-actions">
+                                <button
+                                    type="button"
+                                    class="btn-proof-action"
+                                    data-download-proof="${echapper(preuveExistante)}"
+                                    data-download-name="${nomFichier}"
+                                >
+                                    <i class="fa-solid fa-download"></i>
+                                    Télécharger la preuve
+        const telephone = match.payeurTelephone || "Non renseigné";
+        const depotDeclare = match.statut === "paiement_declare";
+
+        card.innerHTML = `
+            <div class="jumelage-top-row">
+                <span class="jumelage-badge">
+                    <i class="fa-solid fa-wallet"></i>
+                    Paiement à recevoir
+                </span>
+                <div class="jumelage-amount">
+                    ${formatCFA(montant)}
+                </div>
+            </div>
+
+            ${barreProgression(match, "receveur")}
+
+            <div class="jumelage-info">
+                <div class="info-row">
+                    <span class="info-label"><i class="fa-solid fa-user"></i> Votre payeur</span>
+                    <span class="info-value">${echapper(match.payeurNom || "Membre")}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><i class="fa-solid fa-phone"></i> Téléphone</span>
+                    <span class="info-value">${echapper(telephone)}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label"><i class="fa-solid fa-circle-xmark"></i> Refus signalés</span>
+                    <span class="info-value">${nbRefus} / ${MAX_REFUS_PAR_JUMELAGE}</span>
+                </div>
+            </div>
+
+            ${blocPreuveJumelage(match, false)}
+
+            ${
+                dateLimite && !depotDeclare
+                ? `
+                    <div class="cycle-countdown">
+                        <p>
+                            <i class="fa-solid fa-clock"></i>
+                            Délai restant du payeur (24 h)
+                        </p>
+                        <strong data-payment-end="${dateLimite}">
+                            ${formaterDelai(dateLimite)}
+                        </strong>
+                    </div>
+                `
+                : ""
+            }
+
+            ${
+                depotDeclare
+                ? `
+                    <div class="payment-declared">
+                        <i class="fa-solid fa-bell"></i>
+                        Le payeur déclare avoir effectué le dépôt. Vérifiez avant de confirmer.
+                    </div>
+
+                    <div class="actions-reception">
+                        <button
+                            class="btn-confirm"
+                            data-confirm-match="${echapper(match.id)}"
+                            ${compteBloque ? "disabled" : ""}
+                        >
+                            <i class="fa-solid fa-circle-check"></i>
+                            J'ai bien reçu l'argent
+                        </button>
+
+                        <button
+                            class="btn-refuser"
+                            data-refuse-match="${echapper(match.id)}"
+                            ${compteBloque ? "disabled" : ""}
+                        >
+                            <i class="fa-solid fa-circle-xmark"></i>
+                            Je n'ai pas reçu (${nbRefus} / ${MAX_REFUS_PAR_JUMELAGE})
+                        </button>
+                    </div>
+
+                    ${
+                        nbRefus === MAX_REFUS_PAR_JUMELAGE - 1
+                        ? `<p class="payment-warning">Attention : au prochain refus, le compte du contributeur sera bloqué.</p>`
+                        : ""
+                    }
+                `
+                : `
+                    <p class="payment-warning">
+                        <i class="fa-solid fa-clock"></i>
+                        En attente du dépôt du payeur (24 h max).
+                    </p>
+                `
+            }
+
+            <button class="btn-chat"
+                data-chat-uid="${echapper(match.payeurUid)}"
+                data-chat-name="${echapper(match.payeurNom || "Payeur")}">
+                <i class="fa-solid fa-comments"></i>
+                Discuter avec le payeur
+            </button>
+        `;
+    }
+
+    return card;
+}
+
+async function afficherJumelages(matches) {
+
+    const token = ++renderJumelagesToken;
+    const container = $("jumelagesActifsContainer");
+
+    const actifs = matches
+        .filter(m =>
+            m &&
+            ["payeur", "receveur"].includes(m.role) &&
+            !["confirme", "expire", "annule"].includes(m.statut)
+        )
+        .sort((a, b) => nombre(b.dateJumelage) - nombre(a.dateJumelage));
+
+    if (!actifs.length) {
+        container.innerHTML = `
+            <div class="empty">
+                Aucun dépôt à effectuer ni paiement à recevoir pour le moment.
+            </div>
+        `;
+        return;
+    }
+
+    await hydraterNumerosReception(actifs);
+    if (token !== renderJumelagesToken) return;
+
+    container.innerHTML = "";
+    const maintenant = Date.now();
+    const TAILLE_LOT = 20;
+    let index = 0;
+
+    function insererLot() {
+        if (token !== renderJumelagesToken) return;
+
+        const frag = document.createDocumentFragment();
+        const finLot = Math.min(index + TAILLE_LOT, actifs.length);
+
+        for (; index < finLot; index++) {
+            frag.appendChild(construireCarteJumelage(actifs[index], maintenant));
+        }
+
+        container.appendChild(frag);
+
+        if (index < actifs.length) {
+            requestAnimationFrame(insererLot);
+        } else {
+            actualiserComptesCycles();
+        }
+    }
+
+    requestAnimationFrame(insererLot);
+
+}
+
+
+/* GESTION DES BOUTONS ET FICHIERS DE PREUVE */
+
+$("jumelagesActifsContainer").addEventListener("change", event => {
+    const inputFichier = event.target.closest("[data-proof-file]");
+    if (!inputFichier) return;
+
+    const matchId = inputFichier.dataset.proofFile;
+    const fichier = inputFichier.files?.[0];
+    if (!fichier) return;
+
+    try {
+        validerFichierPreuve(fichier);
+        preuvesEnAttenteParMatch[matchId] = fichier;
+                await window.envoyerPreuveJumelage(boutonUploadProof.dataset.uploadProof);
+            } finally {
+                boutonUploadProof.disabled = false;
+            }
+            return;
+        }
+
+        const boutonChat = event.target.closest("[data-chat-uid]");
+
+        if (boutonChat) {
+
+            ouvrirChat(
+                boutonChat.dataset.chatUid,
+                boutonChat.dataset.chatName
+            );
+
+            return;
+        }
+
+        const boutonDepot = event.target.closest("[data-declare-match]");
+        const boutonReception = event.target.closest("[data-confirm-match]");
+        const boutonRefus = event.target.closest("[data-refuse-match]");
+
+        if (boutonDepot) {
+
+            if (boutonDepot.disabled) return;
+
+            boutonDepot.disabled = true;
+
+            try {
+                await window.declarerDepot(
+                    boutonDepot.dataset.declareMatch
+                );
+            } finally {
+                boutonDepot.disabled = false;
+            }
+
+            return;
+
+        }
+
+        if (boutonReception) {
+
+            if (boutonReception.disabled) return;
+
+            boutonReception.disabled = true;
+
+            try {
+                await window.confirmerBienRecu(
+                    boutonReception.dataset.confirmMatch
+                );
+            } finally {
+                boutonReception.disabled = false;
+            }
+
+            String(d.statut || "").replace(/_/g, " ");
+
+        const recu = nombre(d.montantRecu);
+        const reserve = nombre(d.montantReserve);
+        const gain = calculerGain(d);
+        const reste = Math.max(0, gain - recu);
+        const dateFin = nombre(d.dateFinCycle);
+        const cycleActif = d.statut === "en_cours" && dateFin > 0;
+
+        const card = document.createElement("div");
+        card.className = "history-card";
+
+        card.innerHTML = `
+
+            <div class="history-top">
+
+                <strong>
+                    Cycle ${echapper(dureeCycle(d) || "?")} jours
+                    (${echapper(d.taux || d.tauxAnnonce || "?")}%)
+                </strong>
+
+                <span class="status">
+                    ${echapper(statut)}
+                </span>
+
+            </div>
+
+            <p style="color:var(--muted);font-size:12px;margin-top:9px">
+                Contribué : ${formatF(d.montant)}
+                → Gain : ${formatF(gain)}
+            </p>
+
+            ${
+                recu > 0
+                ? `
+                    <p style="color:var(--gold);font-size:12px;margin-top:7px">
+                        Déjà reçu : ${formatF(recu)}
+                    </p>
+                `
+                : ""
+            }
+
+                : ""
+            }
+
+            ${
+                reste > 0 && (recu > 0 || reserve > 0)
+                ? `
+                    <p style="color:#ffb86b;font-size:12px;margin-top:7px">
+                        Reste à recevoir : ${formatF(Math.max(0, gain - recu - reserve))}
+                    </p>
+                `
+                : ""
+            }
+
+            ${
+                nombre(d.montantRestant) > 0
+                ? `
+                    <p style="color:var(--gold);font-size:12px;margin-top:7px">
+                        Budget restant à attribuer :
+                        ${formatF(d.montantRestant)}
+                    </p>
+                `
+                : ""
+            }
+
+            ${
+                cycleActif
+                ? `
+                    <div class="cycle-countdown">
+                        <div class="progress-box" data-progress-start="${dateFin - (dureeCycle(d) || 15) * 86400000}" data-progress-end="${dateFin}">
+                            <div class="progress-head">
+                                <span class="progress-label">Cycle en cours</span>
+                                <strong class="progress-value">0 %</strong>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" style="width:0%"></div>
+                            </div>
+                        </div>
+                        <p>
+                            <i class="fa-solid fa-clock"></i>
+                            Temps restant du cycle
+                        </p>
+                        <strong data-cycle-end="${dateFin}">
+                            ${formaterCompteARebours(dateFin)}
+                        </strong>
+                    </div>
+                `
+                : ""
+            }
+
+            ${
+                d.statut === "en_attente_reception_benefices"
+                ? `
+                    <div class="cycle-countdown cycle-end">
+                        <div class="progress-box">
+                            <div class="progress-head">
+                                <span class="progress-label">Cycle terminé</span>
+                                <strong class="progress-value">100 %</strong>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" style="width:100%"></div>
+                            </div>
+                        </div>
+                        <p>
+                            <i class="fa-solid fa-hourglass-half"></i>
+                            Votre cycle est arrivé à son terme.
+                        </p>
+                        <span class="waiting-pill">
+                            <i class="fa-solid fa-circle-notch fa-spin"></i>
+                            En attente de réception des bénéfices
+                        </span>
+                    </div>
+                `
+                : ""
+            }
+
+            ${
+                d.statut === "termine"
+                ? `
+                    <div class="cycle-countdown">
+                        <p>
+                            <i class="fa-solid fa-circle-check"></i>
+                            Tous les bénéfices ont été reçus.
+                        </p>
+                        <strong style="font-size:13px;color:#8fca91">
+                            Contribution terminée
+                        </strong>
+                    </div>
+                `
+                : ""
+            }
+
+        `;
+
+        frag.appendChild(card);
+
+    );
+
+    onValue(
+        ref(db, "jumelages"),
+
+        () => {
+            synchroniserEtBloquerJumelagesExpiresNonBloques();
+            programmerMoteur();
+        },
+
+        error => {
+            console.error("Erreur écoute globale des jumelages :", error);
+        }
+    );
+
+    synchroniserEtBloquerJumelagesExpiresNonBloques();
+    programmerMoteur();
+
+    if (moteurTimer) clearInterval(moteurTimer);
+
+    moteurTimer = setInterval(() => {
+        synchroniserEtBloquerJumelagesExpiresNonBloques();
+        programmerMoteur();
+    }, 2500);
+
+    demarrerCompteCycles();
+
+});
+
+
+/* BOUTON WHATSAPP FLOTTANT : déplacement au doigt, position mémorisée */
+
+(function () {
+
+    const btn = document.getElementById("whatsappFloat");
+    const CLE = "whatsappFloatPos";
+    const TAILLE = 56;
+
+    let startX, startY, origX, origY;
+    let dragging = false;
+    let moved = false;
+
+    function placer(x, y) {
+        const maxX = Math.max(0, window.innerWidth - TAILLE);
+        const maxY = Math.max(0, window.innerHeight - TAILLE);
+        const borneX = Math.min(maxX, Math.max(0, x));
+        const borneY = Math.min(maxY, Math.max(0, y));
+        btn.style.left = borneX + "px";
+        startY = e.clientY;
+        const r = btn.getBoundingClientRect();
+        origX = r.left;
+        origY = r.top;
+        btn.setPointerCapture(e.pointerId);
+        btn.classList.add("dragging");
+    });
+
+    btn.addEventListener("pointermove", e => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+        if (!moved) return;
+        placer(origX + dx, origY + dy);
+    });
+
+    btn.addEventListener("pointerup", e => {
+        dragging = false;
+        btn.classList.remove("dragging");
+        if (moved) {
+            e.preventDefault();
+            const r = btn.getBoundingClientRect();
+            localStorage.setItem(CLE, JSON.stringify({ x: r.left, y: r.top }));
+        }
+    });
+
+    btn.addEventListener("click", e => {
+        if (moved) {
+            e.preventDefault();
+            moved = false;
+            return;
+        }
+        if (currentUserUid) {
+            marquerGroupeCommeLu(currentUserUid);
+        }
+    });
+
+})();
+
+</script>
 </body>
 </html>
